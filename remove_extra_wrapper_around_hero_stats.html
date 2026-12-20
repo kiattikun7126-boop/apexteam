@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Website — APEX SHOP TEAM | รับฟาร์มไอเทม & คิวฟาร์ม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090F;
+      --surface: #0D111B;
+      --surface-2: #141A29;
+      --ink: #F5F7FC;
+      --muted: #939DB2;
+      --line: rgba(245, 247, 252, 0.11);
+      --accent: #22D3EE;
+      --accent-2: #38BDF8;
+      --accent-ink: #041016;
+      --glow: rgba(34, 211, 238, 0.22);
+      --mx: 50%;
+      --my: 25%;
+    }
+
+    [data-accent="volt"] {
+      --accent: #C8FF2E;
+      --accent-2: #A3E635;
+      --accent-ink: #090C04;
+      --glow: rgba(200, 255, 46, 0.22);
+    }
+
+    [data-accent="crimson"] {
+      --accent: #FF3B5C;
+      --accent-2: #FB7185;
+      --accent-ink: #FFFFFF;
+      --glow: rgba(255, 59, 92, 0.24);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Noto Sans Thai', 'Space Grotesk', sans-serif;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* Aurora glow following mouse + subtle sci-fi grid */
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(760px circle at var(--mx) var(--my), var(--glow), transparent 58%),
+        radial-gradient(640px circle at 84% 14%, rgba(99, 102, 241, 0.11), transparent 60%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    .font-tech { font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif; }
+    .container { width: min(1220px, 92vw); margin: 0 auto; position: relative; z-index: 2; }
+
+    /* Custom Magnetic Cursor (Desktop only) */
+    .cursor-dot, .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 95;
+      border-radius: 999px;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .cursor-dot, .cursor-ring { display: block; }
+      body.custom-cursor-active, body.custom-cursor-active a, body.custom-cursor-active button { cursor: none; }
+    }
+    .cursor-dot {
+      width: 7px; height: 7px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .cursor-ring {
+      width: 34px; height: 34px;
+      border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+      transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .cursor-ring.magnet {
+      width: 52px; height: 52px;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      border-color: var(--accent);
+    }
+
+    /* Confetti canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Top Bar + Scroll Progress */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      background: rgba(7, 9, 15, 0.78);
+      border-bottom: 1px solid var(--line);
+      padding-top: env(safe-area-inset-top);
+    }
+    .scroll-track {
+      position: absolute;
+      left: 0; bottom: 0;
+      height: 2px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .scroll-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; color: var(--ink);
+    }
+    .brand-badge {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-ink);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 16px;
+      box-shadow: 0 0 24px var(--glow);
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 20px;
+      font-size: 14px; color: var(--muted);
+    }
+    .nav-links a { color: inherit; text-decoration: none; transition: color 0.2s; white-space: nowrap; }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); font-weight: 700; }
+
+    /* Page View Switching (SPA Tabs) */
+    main .page-view { display: none; animation: pageFade 0.22s ease; }
+    main .page-view.active { display: block; }
+    main .hero.page-view.active { display: grid; }
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .mobile-page-tabs {
+      display: none;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 4vw 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 9, 15, 0.9);
+      -webkit-overflow-scrolling: touch;
+    }
+    .mobile-page-tabs::-webkit-scrollbar { display: none; }
+    @media (max-width: 980px) {
+      .mobile-page-tabs { display: flex; }
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Live Ticker Marquee (Right to Left) */
+    .ticker-bar {
+      background: linear-gradient(90deg, rgba(13, 17, 27, 0.96), rgba(20, 26, 41, 0.96));
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .ticker-badge {
+      flex: 0 0 auto;
+      margin-left: max(12px, 4vw);
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 11.5px;
+      font-weight: 800;
+      z-index: 2;
+      box-shadow: 0 0 14px var(--glow);
+    }
+    .ticker-viewport {
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    }
+    .ticker-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 36px;
+      white-space: nowrap;
+      padding-left: 100%;
+      animation: marqueeRTL 26s linear infinite;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .ticker-bar:hover .ticker-track { animation-play-state: paused; }
+    @keyframes marqueeRTL {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
+    }
+
+    /* Farming Queue (คิวฟาร์ม) */
+    .queue-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .queue-stat {
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: rgba(13, 17, 27, 0.92);
+      border: 1px solid var(--line);
+    }
+    .queue-stat small { display: block; color: var(--muted); font-size: 12px; }
+    .queue-stat strong { font-size: 24px; font-weight: 700; color: var(--accent); }
+    .queue-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .queue-card {
+      border-radius: 20px;
+      padding: 20px;
+      background: rgba(13, 17, 27, 0.92);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .queue-card.active-slot {
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent) inset;
+    }
+    .queue-card:hover { transform: translateY(-2px); }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+    }
+    .status-waiting { background: rgba(250, 204, 21, 0.14); color: #FACC15; border-color: rgba(250, 204, 21, 0.35); }
+    .status-running { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+    .status-done { background: rgba(52, 211, 153, 0.15); color: #34D399; border-color: rgba(52, 211, 153, 0.38); }
+
+    /* Leaderboard */
+    .podium-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+    .podium-card {
+      border-radius: 20px; padding: 20px; border: 1px solid var(--line);
+      background: var(--surface); position: relative; overflow: hidden;
+    }
+    .podium-1 { background: linear-gradient(155deg, rgba(250, 204, 21, 0.22), rgba(13, 17, 27, 0.95)); border-color: rgba(250, 204, 21, 0.45); }
+    .podium-2 { background: linear-gradient(155deg, rgba(203, 213, 225, 0.18), rgba(13, 17, 27, 0.95)); border-color: rgba(203, 213, 225, 0.35); }
+    .podium-3 { background: linear-gradient(155deg, rgba(217, 119, 6, 0.22), rgba(13, 17, 27, 0.95)); border-color: rgba(217, 119, 6, 0.4); }
+    .lb-table-wrap { border-radius: 20px; border: 1px solid var(--line); background: var(--surface); overflow-x: auto; }
+    table.lb-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.lb-table th, table.lb-table td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+    table.lb-table th { color: var(--muted); font-size: 12px; font-weight: 700; }
+
+    /* Inbox Badge & Mail Cards */
+    .unread-pill {
+      min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px;
+      background: #FF3B5C; color: #fff; font-size: 11px; font-weight: 800;
+      display: inline-grid; place-items: center;
+    }
+    .mail-card {
+      border-radius: 16px; padding: 14px 16px; background: var(--bg);
+      border: 1px solid var(--line); margin-bottom: 10px;
+    }
+    .mail-card.unread { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent) inset; }
+
+    /* Stamp System */
+    .stamp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 14px 0; }
+    .stamp-slot {
+      height: 54px; border-radius: 14px; border: 1px dashed var(--line);
+      background: var(--bg); display: grid; place-items: center;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--muted);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .stamp-slot.filled {
+      border-style: solid; border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 18%, var(--bg));
+      color: var(--accent); box-shadow: 0 0 16px var(--glow);
+    }
+    .stamp-bar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .stamp-bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.3s ease; }
+    .stamp-split { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 18px; align-items: start; }
+    .reward-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .reward-card {
+      border-radius: 16px; padding: 15px; background: var(--bg);
+      border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+
+    /* Stamp Wheel */
+    .wheel-box {
+      display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center;
+    }
+    .wheel-stage {
+      position: relative; width: 240px; height: 240px;
+      display: grid; place-items: center; margin: 0 auto;
+    }
+    .wheel-pointer {
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; z-index: 3;
+      border-left: 12px solid transparent; border-right: 12px solid transparent;
+      border-top: 24px solid var(--accent);
+      filter: drop-shadow(0 0 10px var(--glow));
+    }
+    .wheel-disc {
+      width: 100%; height: 100%; border-radius: 999px;
+      border: 3px solid color-mix(in srgb, var(--accent) 65%, transparent);
+      background: conic-gradient(
+        color-mix(in srgb, var(--accent) 36%, #0D111B) 0deg 60deg,
+        #141A29 60deg 120deg,
+        color-mix(in srgb, var(--accent-2) 34%, #0D111B) 120deg 180deg,
+        #141A29 180deg 240deg,
+        color-mix(in srgb, var(--accent) 28%, #0D111B) 240deg 300deg,
+        #141A29 300deg 360deg
+      );
+      box-shadow: 0 0 28px var(--glow), 0 0 0 6px rgba(255, 255, 255, 0.04) inset;
+      transition: transform 3.4s cubic-bezier(0.16, 0.88, 0.18, 1);
+      position: relative;
+    }
+    .wheel-labels { position: absolute; inset: 0; pointer-events: none; }
+    .wheel-label {
+      position: absolute; left: 50%; top: 50%;
+      transform-origin: 0 0;
+      font-size: 10.5px; font-weight: 700; color: #FFFFFF;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+    }
+    .wheel-center {
+      position: absolute; width: 48px; height: 48px; border-radius: 999px;
+      background: var(--surface); border: 2px solid var(--accent);
+      display: grid; place-items: center; font-size: 11px; font-weight: 800;
+      color: var(--accent); z-index: 2;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 12px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink);
+      padding: 10px 16px; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover { border-color: rgba(245, 247, 252, 0.34); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-ink); border-color: transparent;
+    }
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+
+    .bag-count {
+      min-width: 20px; height: 20px; padding: 0 6px;
+      border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+      font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+      display: inline-grid; place-items: center;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 44px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px; align-items: center;
+    }
+    .tag-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      color: var(--accent); font-size: 12.5px; font-weight: 600;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0; font-size: clamp(40px, 5.8vw, 74px);
+      line-height: 1.03; letter-spacing: -0.03em; font-weight: 800;
+    }
+    h1 .grad {
+      background: linear-gradient(135deg, var(--accent), #FFFFFF 70%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      margin: 20px 0 28px; color: var(--muted);
+      font-size: 16px; line-height: 1.8; max-width: 560px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .stat-box {
+      padding: 16px 18px; border-radius: 16px;
+      background: rgba(13, 17, 27, 0.82); border: 1px solid var(--line);
+    }
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px; font-weight: 700; color: var(--accent);
+    }
+    .stat-label { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    /* 3D Holographic Pass */
+    .holo-wrap { perspective: 1200px; }
+    .holo-card {
+      position: relative; min-height: 390px; border-radius: 26px;
+      padding: 28px; border: 1px solid rgba(255, 255, 255, 0.18);
+      background:
+        radial-gradient(420px circle at var(--hx, 70%) var(--hy, 25%), rgba(255, 255, 255, 0.22), transparent 55%),
+        linear-gradient(145deg, rgba(20, 26, 41, 0.96), rgba(8, 11, 18, 0.98));
+      display: flex; flex-direction: column; justify-content: space-between;
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      overflow: hidden;
+    }
+    .holo-card::after {
+      content: ""; position: absolute; inset: -40%;
+      background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--accent) 20%, transparent) 50%, transparent 65%);
+      transform: translateX(-25%); pointer-events: none;
+    }
+    .holo-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .holo-chip {
+      padding: 5px 11px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line);
+      color: var(--accent); font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+    }
+    .holo-title { margin: 8px 0; font-size: 30px; font-weight: 800; }
+    .holo-desc { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .holo-foot {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      padding-top: 18px; border-top: 1px solid var(--line);
+    }
+    .holo-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .holo-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .holo-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      padding: 0;
+      transition: width 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .holo-dot.active {
+      width: 24px;
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--glow);
+    }
+
+    /* Sections */
+    section.sec { padding: 72px 0; }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 20px; flex-wrap: wrap; margin-bottom: 24px;
+    }
+    .sec-head h2 { margin: 4px 0 0; font-size: clamp(26px, 3.6vw, 40px); font-weight: 800; }
+    .sec-sub { margin: 6px 0 0; color: var(--muted); font-size: 14.5px; }
+
+    .panel {
+      border-radius: 22px; background: rgba(13, 17, 27, 0.88);
+      border: 1px solid var(--line); padding: 26px;
+    }
+
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-pill {
+      padding: 8px 15px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--muted); font-size: 13px; cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700;
+    }
+
+    /* Guides Section */
+    .guides-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .guides-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .guide-card {
+      border-radius: 20px; padding: 22px;
+      background: rgba(13, 17, 27, 0.92); border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .guide-steps { margin: 0; padding-left: 20px; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+    .guide-steps li + li { margin-top: 4px; }
+
+    /* Modal */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px); display: none; z-index: 70;
+    }
+    .backdrop.open { display: flex; }
+    .backdrop.modal-mode { align-items: center; justify-content: center; padding: 16px; }
+
+    .modal-box {
+      width: min(560px, 95vw); max-height: 90dvh; overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 24px;
+      background: var(--surface); border: 1px solid var(--line); padding: 26px;
+    }
+    .bag-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+    .input-ctrl {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--line); color: var(--ink);
+      font-size: 14px; margin-bottom: 10px; outline: none;
+    }
+    .input-ctrl:focus { border-color: var(--accent); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line); padding: 40px 0 56px; margin-top: 32px;
+      background: rgba(7, 9, 15, 0.85);
+    }
+    .footer-grid { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: calc(22px + env(safe-area-inset-bottom)); right: calc(22px + env(safe-area-inset-right)); z-index: 95;
+      padding: 12px 18px; border-radius: 14px;
+      background: var(--surface-2); border: 1px solid var(--accent);
+      color: var(--ink); font-size: 13.5px; font-weight: 600;
+      opacity: 0; transform: translateY(14px); transition: all 0.25s ease; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .ticker-track { animation: none; padding-left: 0; }
+      .cursor-dot, .cursor-ring, #confettiCanvas { display: none !important; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    @media (max-width: 1180px) {
+      .container { width: min(1220px, 94vw); }
+      .nav-links { gap: 14px; font-size: 13px; }
+    }
+
+    @media (max-width: 980px) {
+      .hero, .stamp-split, .queue-grid { grid-template-columns: 1fr; }
+      .queue-summary, .podium-grid, .guides-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .nav-inner { height: auto; min-height: 68px; padding: 10px 0; flex-wrap: wrap; }
+      .btn { min-height: 44px; }
+    }
+    @media (max-width: 580px) {
+      .stats-row, .queue-summary, .queue-grid, .podium-grid, .reward-grid, .guides-grid { grid-template-columns: 1fr; }
+      .stamp-grid { grid-template-columns: repeat(5, 1fr); }
+      .container { width: 94vw; }
+      .panel, .modal-box { padding: 18px; }
+      .toast { left: calc(14px + env(safe-area-inset-left)); right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); max-width: none; }
+    }
+  </style>
+</head>
+<body data-accent="cyan" class="custom-cursor-active">
+  <div class="aurora-layer" aria-hidden="true"></div>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Top Bar -->
+  <header>
+    <div class="container nav-inner">
+      <a class="brand" href="#top" data-magnet>
+        <div class="brand-badge">A</div>
+        <div>
+          <div class="font-tech" style="font-weight:700; font-size:17px; letter-spacing:0.03em;">Apex Website</div>
+          <div style="font-size:11px; color:var(--muted); letter-spacing:0.08em;">APEX SHOP TEAM</div>
+        </div>
+      </a>
+      <nav class="nav-links" id="desktopPageNav">
+        <a href="#home" data-page="home" class="active" onclick="showPage('home', event)">หน้าแรก</a>
+        <a href="#leaderboard" data-page="leaderboard" onclick="showPage('leaderboard', event)">ยอดสะสม</a>
+        <a href="#prices" data-page="prices" onclick="showPage('prices', event)">ราคาสินค้า</a>
+        <a href="#codes" data-page="codes" onclick="showPage('codes', event)">กรอกโค้ด</a>
+        <a href="#stamps" data-page="stamps" onclick="showPage('stamps', event)">แสตมป์</a>
+        <a href="#queue" data-page="queue" onclick="showPage('queue', event)">คิวฟาร์ม</a>
+        <a href="#guides" data-page="guides" onclick="showPage('guides', event)">คู่มือ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn btn-sm" id="authNavBtn" onclick="openAuthModal()" data-magnet title="เข้าสู่ระบบ / สมัครสมาชิก" aria-label="เข้าสู่ระบบ / สมัครสมาชิก" style="border-color:color-mix(in srgb, var(--accent) 45%, transparent);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span id="authNavLabel">เข้าสู่ระบบ</span>
+        </button>
+        <a class="btn btn-sm" href="#queue" data-magnet title="คิวฟาร์มสด" aria-label="คิวฟาร์มสด">
+          <span>คิวฟาร์ม</span>
+          <span class="bag-count" id="activeQueueCount">0</span>
+        </a>
+        <button class="btn btn-sm" onclick="openStudio()" data-magnet title="ตั้งค่าสี" aria-label="ตั้งค่าสี">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"></path>
+            <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"></path>
+          </svg>
+        </button>
+        <button class="btn btn-sm" onclick="openInbox()" data-magnet title="กล่องจดหมาย" aria-label="กล่องจดหมาย">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <span class="unread-pill" id="inboxUnreadCount">0</span>
+        </button>
+        <button class="btn btn-sm" id="soundToggleBtn" onclick="toggleSound()" data-magnet title="เปิด/ปิดเสียง" aria-label="เปิด/ปิดเสียง">
+          <svg id="soundIconOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="22" x2="16" y1="9" y2="15"></line>
+            <line x1="16" x2="22" y1="9" y2="15"></line>
+          </svg>
+        </button>
+        <button class="btn btn-sm" id="adminNavBtn" onclick="openAdminMenu()" data-magnet title="หลังบ้านแอดมิน" aria-label="หลังบ้านแอดมิน" style="display:none; border-color: rgba(250, 204, 21, 0.45); color: #FACC15;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-track"><div class="scroll-bar" id="scrollBar"></div></div>
+  </header>
+
+  <!-- Mobile Page Tabs -->
+  <div class="mobile-page-tabs" id="mobilePageNav">
+    <button type="button" class="filter-pill active" data-page="home" onclick="showPage('home')">หน้าแรก</button>
+    <button type="button" class="filter-pill" data-page="leaderboard" onclick="showPage('leaderboard')">ยอดสะสม</button>
+    <button type="button" class="filter-pill" data-page="prices" onclick="showPage('prices')">ราคาสินค้า</button>
+    <button type="button" class="filter-pill" data-page="codes" onclick="showPage('codes')">กรอกโค้ด</button>
+    <button type="button" class="filter-pill" data-page="stamps" onclick="showPage('stamps')">แสตมป์</button>
+    <button type="button" class="filter-pill" data-page="queue" onclick="showPage('queue')">คิวฟาร์ม</button>
+    <button type="button" class="filter-pill" data-page="guides" onclick="showPage('guides')">คู่มือ</button>
+  </div>
+
+  <!-- Live Ticker Marquee (Right to Left) -->
+  <div class="ticker-bar" onclick="openInbox()" title="คลิกเพื่อเปิดกล่องจดหมายประกาศ">
+    <span class="ticker-badge">ประกาศสด</span>
+    <div class="ticker-viewport">
+      <div class="ticker-track" id="tickerTrack">กำลังโหลดประกาศ...</div>
+    </div>
+  </div>
+
+  <main id="top" class="container">
+    <!-- Hero Split-Screen -->
+    <section id="home" class="hero page-view active">
+      <div>
+        <div class="tag-pill">⚡ SPORT-SCI-FI FARMING DISPATCH • APEX SHOP TEAM</div>
+        <h1>ฟาร์มไอเทมระดับโปร<br /><span class="grad">ไว แม่นยำ และปลอดภัย</span></h1>
+        <p class="hero-sub">
+          ยินดีต้อนรับสู่ <strong>Apex Website</strong> ศูนย์รับฟาร์มไอเทม ดันเจี้ยน และเติมเกมทันใจ
+          เช็กคิวฟาร์มสดแบบเรียลไทม์ ติดตามความคืบหน้า จองสล็อตคิว และสะสมแสตมป์ได้ในหน้าเดียว
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#queue" onclick="showPage('queue', event)" data-magnet>ดูคิวฟาร์มสด</a>
+          <a class="btn" href="#prices" onclick="showPage('prices', event)" data-magnet>ดูราคาสินค้า</a>
+        </div>
+
+        <div class="stats-row" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="stat-box">
+            <div class="stat-num" id="heroDeliveredCount">0</div>
+            <div class="stat-label">คิวที่ส่งมอบแล้ว</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="heroCreditCount">0</div>
+            <div class="stat-label">เครดิต</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Holographic Pass -->
+      <div class="holo-wrap">
+        <div class="holo-card" id="holoCard">
+          <div class="holo-top">
+            <span class="font-tech" id="holoSeasonTag">APEX HOLO PROMO // S4</span>
+            <span class="holo-chip" id="holoBadgeChip">3D PROMO</span>
+          </div>
+          <div>
+            <div style="font-size:12px; color:var(--accent); letter-spacing:0.12em;" id="holoSubtitle">HOLOGRAPHIC PROMO CARD</div>
+            <h2 class="holo-title" id="holoTitle">Apex Black Core</h2>
+            <p class="holo-desc" id="holoDesc">เอียงเมาส์เพื่อดูแสงสะท้อนโฮโลแกรม รับสิทธิ์ลัดคิว Turbo ฟรี 2 ครั้ง และส่วนลดทุกแพ็กเกจฟาร์ม</p>
+          </div>
+          <div class="holo-foot">
+            <div>
+              <small style="color:var(--muted); display:block;" id="holoPriceLabel">ราคาโปรโมชัน</small>
+              <strong class="font-tech" id="holoPrice" style="font-size:28px; color:var(--accent);">฿1,490</strong>
+            </div>
+            <span class="btn btn-sm" id="holoTagBtn" style="pointer-events:none;">VIP 30 วัน</span>
+          </div>
+        </div>
+        <div class="holo-controls">
+          <button type="button" class="btn btn-sm" onclick="prevPromoSlide()" data-magnet>← ก่อนหน้า</button>
+          <div class="holo-dots" id="holoDots" aria-label="เลือกโปรโมชัน"></div>
+          <button type="button" class="btn btn-sm" onclick="nextPromoSlide()" data-magnet>ถัดไป →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Leaderboard Section (ยอด) -->
+    <section id="leaderboard" class="sec page-view">
+      <div class="sec-head">
+        <div>
+          <span style="color:var(--accent); font-size:12.5px; font-weight:700; letter-spacing:0.12em;">APEX LEADERBOARD</span>
+          <h2>อันดับยอดสะสมลูกค้า</h2>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <div class="panel" style="padding:10px 14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span style="font-size:12px; color:var(--muted); font-weight:700;">ค้นหา</span>
+            <input class="input-ctrl" id="lbSearch" style="width:220px; margin:0;" placeholder="ค้นหาชื่อหรืออีเมล..." oninput="renderLeaderboard()" />
+          </div>
+        </div>
+      </div>
+      <div class="podium-grid" id="podiumGrid"></div>
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>อันดับ</th>
+              <th>ชื่อลูกค้า</th>
+              <th>อีเมล</th>
+              <th>ยอดสะสม</th>
+              <th>สัดส่วนเทียบ TOP 1</th>
+            </tr>
+          </thead>
+          <tbody id="lbTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. Admin-Managed Price List Section (ราคา) -->
+    <section id="prices" class="sec page-view">
+      <div class="sec-head">
+        <div>
+          <span style="color:var(--accent); font-size:12.5px; font-weight:700; letter-spacing:0.12em;">PRICE LIST</span>
+          <h2>ราคาสินค้า</h2>
+          <p class="sec-sub">รายการราคาอัปเดตโดยแอดมินผ่านเมนูหลังบ้าน</p>
+        </div>
+        <div class="filter-pills" id="priceFilterPills">
+          <button class="filter-pill active" data-pcat="all" onclick="filterPrices('all', this)">ทั้งหมด</button>
+          <button class="filter-pill" data-pcat="ฟาร์มไอเทม" onclick="filterPrices('ฟาร์มไอเทม', this)">ฟาร์มไอเทม</button>
+          <button class="filter-pill" data-pcat="เติมเกม" onclick="filterPrices('เติมเกม', this)">เติมเกม</button>
+          <button class="filter-pill" data-pcat="VIP Pass" onclick="filterPrices('VIP Pass', this)">VIP Pass</button>
+        </div>
+      </div>
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>รายการสินค้า</th>
+              <th>หมวดหมู่</th>
+              <th>รายละเอียด</th>
+              <th style="text-align:right;">ราคา</th>
+            </tr>
+          </thead>
+          <tbody id="priceTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Code Redemption Section (โค้ด) -->
+    <section id="codes" class="sec page-view">
+      <div class="sec-head">
+        <div>
+          <span style="color:var(--accent); font-size:12.5px; font-weight:700; letter-spacing:0.12em;">CODE REDEMPTION</span>
+          <h2>กรอกรหัสโค้ดส่วนลด</h2>
+          <p class="sec-sub">จำกัด 1 สิทธิ์ต่อ 1 อีเมลต่อโค้ด</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; align-items:center;">
+          <input class="input-ctrl" id="codeEmailInput" type="email" placeholder="อีเมลบัญชี (เช่น apex@gmail.com)" style="margin:0;" />
+          <input class="input-ctrl" id="codeInput" type="text" placeholder="กรอกรหัสโค้ด..." style="margin:0; text-transform:uppercase;" />
+          <button type="button" class="btn btn-primary" onclick="redeemCode()">รับสิทธิ์</button>
+        </div>
+        <div id="codeResultBox" style="display:none; margin-top:12px; padding:10px 12px; border-radius:12px; font-size:13px; border:1px solid var(--line);"></div>
+        <div id="codeClaimsList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- 4. Stamp System Section (แสตมป์) -->
+    <section id="stamps" class="sec page-view">
+      <div class="sec-head">
+        <div>
+          <span style="color:var(--accent); font-size:12.5px; font-weight:700; letter-spacing:0.12em;">STAMP LOYALTY PASS</span>
+          <h2>สะสมแสตมป์</h2>
+          <p class="sec-sub" id="stampAccountLabel">ผูกกับอีเมล -</p>
+        </div>
+      </div>
+
+      <div class="stamp-split">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px;">
+            <div>
+              <div style="font-size:12.5px; color:var(--muted);">ความคืบหน้าการ์ดแสตมป์</div>
+              <div class="font-tech" style="font-size:28px; font-weight:700; color:var(--accent);">
+                <span id="stampCurrentCount">0</span> / <span id="stampMaxCount">10</span> ดวง
+              </div>
+            </div>
+            <span class="font-tech" id="stampPercentText" style="font-size:14px; color:var(--muted);">0%</span>
+          </div>
+          <div class="stamp-bar" style="margin-top:10px;"><div id="stampProgressFill"></div></div>
+          <div class="stamp-grid" id="stampSlotsGrid"></div>
+
+          <div style="margin-top:18px;">
+            <div style="font-size:13.5px; font-weight:700; margin-bottom:10px;">แคตตาล็อกของรางวัล (กดแลกได้ทันที)</div>
+            <div class="reward-grid" id="rewardsGrid"></div>
+          </div>
+
+          <div style="margin-top:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              <div style="font-size:13.5px; font-weight:700;">ประวัติการแลกของรางวัลส่วนตัว</div>
+              <button type="button" class="btn btn-sm" onclick="clearMyRedemptions()">ล้างประวัติ</button>
+            </div>
+            <div id="stampHistoryList"></div>
+          </div>
+        </div>
+
+        <div class="panel wheel-box">
+          <div>
+            <div style="font-size:12px; color:var(--accent); font-weight:700; letter-spacing:0.08em;">STAMP LUCKY WHEEL</div>
+            <h3 style="margin:2px 0 4px; font-size:20px;">ใช้แสตมป์หมุนวงล้อ</h3>
+            <p style="margin:0; font-size:13px; color:var(--muted);">ใช้ <strong class="font-tech" style="color:var(--accent);" id="wheelCostLabel">2</strong> ดวงต่อการหมุน 1 ครั้ง</p>
+          </div>
+
+          <div class="wheel-stage">
+            <div class="wheel-pointer" aria-hidden="true"></div>
+            <div class="wheel-disc" id="stampWheelDisc">
+              <div class="wheel-labels" id="wheelLabels"></div>
+            </div>
+            <div class="wheel-center font-tech">SPIN</div>
+          </div>
+
+          <div id="wheelResultText" style="width:100%; padding:10px 12px; border-radius:12px; background:var(--bg); border:1px solid var(--line); font-size:13px; color:var(--muted);">
+            พร้อมหมุนวงล้อ • กดปุ่มด้านล่างเพื่อลุ้นรางวัล
+          </div>
+          <button class="btn btn-primary" id="spinWheelBtn" onclick="spinStampWheel()" data-magnet style="width:100%;">หมุนวงล้อ (ใช้ 2 ดวง)</button>
+          <span id="wheelPrizeTags" style="font-size:11.5px; color:var(--muted);"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Farming Queue Section (คิว) -->
+    <section id="queue" class="sec page-view">
+      <div class="sec-head">
+        <div>
+          <span style="color:var(--accent); font-size:12.5px; font-weight:700; letter-spacing:0.12em;">LIVE FARMING DISPATCH</span>
+          <h2>Farming Queue</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input class="input-ctrl" id="queueSearchInput" style="width:220px; margin:0;" placeholder="ค้นหารหัส / ลูกค้า / สินค้า / พนักงาน..." oninput="renderQueue()" />
+          <div class="filter-pills" id="queueFilterPills">
+            <button class="filter-pill active" data-qstatus="all" onclick="filterQueue('all', this)">ทั้งหมด</button>
+            <button class="filter-pill" data-qstatus="รอคิว" onclick="filterQueue('รอคิว', this)">รอคิว</button>
+            <button class="filter-pill" data-qstatus="กำลังทำ" onclick="filterQueue('กำลังทำ', this)">กำลังทำ</button>
+            <button class="filter-pill" data-qstatus="เสร็จสิ้น" onclick="filterQueue('เสร็จสิ้น', this)">เสร็จสิ้น</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="queue-summary">
+        <div class="queue-stat">
+          <small>คิวทั้งหมด</small>
+          <strong class="font-tech" id="qStatTotal">0</strong>
+        </div>
+        <div class="queue-stat">
+          <small>กำลังทำอยู่</small>
+          <strong class="font-tech" id="qStatRunning">0</strong>
+        </div>
+        <div class="queue-stat">
+          <small>รอคิว</small>
+          <strong class="font-tech" id="qStatWaiting" style="color:#FACC15;">0</strong>
+        </div>
+        <div class="queue-stat">
+          <small>เสร็จสิ้นแล้ว</small>
+          <strong class="font-tech" id="qStatDone" style="color:#34D399;">0</strong>
+        </div>
+      </div>
+
+      <div class="queue-grid" id="queueGrid"></div>
+    </section>
+
+    <!-- Guides Section -->
+    <section id="guides" class="sec page-view">
+      <div class="sec-head">
+        <div>
+          <span style="color:var(--accent); font-size:12.5px; font-weight:700; letter-spacing:0.12em;">APEX USER MANUAL</span>
+          <h2>คู่มือการใช้งาน</h2>
+          <p class="sec-sub">ขั้นตอนการจองคิวฟาร์ม ความปลอดภัยบัญชี การรับไอเทม และวิธีสะสมแสตมป์</p>
+        </div>
+        <div class="guides-toolbar">
+          <input class="input-ctrl" id="guideSearchInput" style="width:210px; margin:0;" placeholder="ค้นหาคู่มือ..." oninput="renderGuides()" />
+          <select class="input-ctrl" id="guideCategorySelect" style="width:175px; margin:0;" onchange="renderGuides()">
+            <option value="all">ทุกหมวดหมู่</option>
+            <option value="การสั่งฟาร์ม">การสั่งฟาร์ม</option>
+            <option value="ความปลอดภัยบัญชี">ความปลอดภัยบัญชี</option>
+            <option value="การรับไอเทม">การรับไอเทม</option>
+            <option value="วิธีสะสมแสตมป์">วิธีสะสมแสตมป์</option>
+          </select>
+        </div>
+      </div>
+      <div class="guides-grid" id="guidesGrid"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <div class="font-tech" style="font-weight:700; font-size:16px;">Apex Website — APEX SHOP TEAM</div>
+        <div style="font-size:13px; color:var(--muted);">บริการฟาร์มไอเทม & คิวฟาร์มสดแนวสปอร์ต-ไซไฟ พร้อมระบบอันดับและประกาศสด</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-sm" href="#queue">คิวฟาร์ม</a>
+        <a class="btn btn-sm" href="#prices">ราคาสินค้า</a>
+        <a class="btn btn-sm" href="#leaderboard">อันดับยอดสะสม</a>
+        <button class="btn btn-sm" onclick="resetDemo()">รีเซ็ตเดโม</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Detail Zoom Modal -->
+  <div class="backdrop modal-mode" id="detailBackdrop" onclick="if(event.target===this)closeDetail()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span id="detailBadge" style="color:var(--accent); font-size:12.5px; font-weight:700;"></span>
+        <button class="btn btn-sm" onclick="closeDetail()">ปิด ✕</button>
+      </div>
+      <h3 id="detailTitle" style="margin:0 0 8px; font-size:24px;"></h3>
+      <p id="detailDesc" style="color:var(--muted); line-height:1.7; margin:0 0 18px;"></p>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong class="font-tech" id="detailPrice" style="font-size:26px; color:var(--accent);"></strong>
+        <button class="btn btn-primary" onclick="closeDetail()">ตกลง</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Inbox / Announcements Modal -->
+  <div class="backdrop modal-mode" id="inboxBackdrop" onclick="if(event.target===this)closeInbox()">
+    <div class="modal-box" style="max-height:88vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:21px;">กล่องจดหมาย & ประกาศ</h3>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" onclick="markAllMailsRead()">อ่านทั้งหมด</button>
+          <button class="btn btn-sm" onclick="closeInbox()">ปิด ✕</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input class="input-ctrl" id="inboxFilterEmail" style="margin:0;" placeholder="กรองจดหมายเฉพาะอีเมล (เว้นว่าง = ทุกคน)" oninput="renderInbox()" />
+      </div>
+      <div id="inboxList"></div>
+
+      <div style="border-top:1px solid var(--line); padding-top:14px; margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span style="font-size:12.5px; color:var(--muted);">การส่งหรือแก้ไขประกาศทำได้ผ่านหลังบ้านแอดมินเท่านั้น</span>
+        <button class="btn btn-sm btn-primary" onclick="closeInbox(); openAdminMenu(); switchAdminTab('mails');">ไปที่หลังบ้านแอดมิน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Theme Studio Modal -->
+  <div class="backdrop modal-mode" id="studioBackdrop" onclick="if(event.target===this)closeStudio()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:21px;">สตูดิโอปรับสี (Custom Theme Studio)</h3>
+        <button class="btn btn-sm" onclick="closeStudio()">ปิด ✕</button>
+      </div>
+      <div class="filter-pills" style="margin-bottom:14px;">
+        <button class="filter-pill" onclick="applyPreset('cyber')">Cyber Cyan</button>
+        <button class="filter-pill" onclick="applyPreset('crimson')">Crimson Apex</button>
+        <button class="filter-pill" onclick="applyPreset('volt')">Volt Neon</button>
+        <button class="filter-pill" onclick="applyPreset('gold')">Solar Gold</button>
+        <button class="filter-pill" onclick="applyPreset('violet')">Violet Pulse</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:10px;">
+        <button class="btn btn-sm" onclick="resetThemeStudio()">รีเซ็ตค่าเริ่มต้น</button>
+        <button class="btn btn-sm btn-primary" onclick="closeStudio()">บันทึก & ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Backoffice Modal -->
+  <div class="backdrop modal-mode" id="adminBackdrop" onclick="if(event.target===this)closeAdminMenu()">
+    <div class="modal-box" style="width:min(860px, 96vw); max-height:90dvh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0; font-size:21px; color:#FACC15;">เมนูหลังบ้านแอดมิน (Admin Backoffice)</h3>
+          <div id="adminStatusLabel" style="font-size:12px; color:var(--muted);">ยังไม่ได้ยืนยันสิทธิ์แอดมิน</div>
+        </div>
+        <button class="btn btn-sm" onclick="closeAdminMenu()">ปิด ✕</button>
+      </div>
+
+      <!-- Admin Login View -->
+      <div id="adminLoginView">
+        <p style="font-size:13.5px; color:var(--muted); margin:0 0 12px;">กรอกรหัสผ่านแอดมินเพื่อเข้าจัดการข้อมูลหน้าร้าน</p>
+        <input class="input-ctrl" id="adminPassInput" type="password" placeholder="รหัสผ่านแอดมิน" onkeydown="if(event.key==='Enter')loginAdminMenu()" />
+        <button class="btn btn-primary" style="width:100%;" onclick="loginAdminMenu()">เข้าสู่ระบบหลังบ้าน</button>
+      </div>
+
+      <!-- Admin Dashboard View -->
+      <div id="adminDashView" style="display:none;">
+        <div class="panel" style="padding:12px 14px; margin-bottom:14px; background:var(--bg); display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span style="font-size:12px; color:var(--accent); font-weight:700; white-space:nowrap;">GAS DB</span>
+          <input class="input-ctrl" id="gasWebAppUrl" style="flex:1; min-width:240px; margin:0;" placeholder="https://script.google.com/macros/s/.../exec" oninput="saveGasConfig()" />
+          <input class="input-ctrl" id="gasApiToken" type="password" style="width:150px; margin:0;" placeholder="Token (ถ้ามี)" oninput="saveGasConfig()" />
+          <button type="button" class="btn btn-sm" onclick="gasTestConnection()">ทดสอบ</button>
+          <button type="button" class="btn btn-sm" onclick="gasPullFromSheet(true)">ดึงข้อมูล</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="gasPushToSheet(true)">ซิงก์ขึ้น Sheet</button>
+          <span id="gasSyncStatus" style="font-size:11.5px; color:var(--muted); width:100%;">โหมด LocalStorage • ยังไม่ได้เชื่อมต่อ Google Apps Script</span>
+        </div>
+
+        <div class="filter-pills" style="margin-bottom:16px;" id="adminTabsRow">
+          <button class="filter-pill active" data-adm-tab="queue" onclick="switchAdminTab('queue')">คิวฟาร์ม</button>
+          <button class="filter-pill" data-adm-tab="promos" onclick="switchAdminTab('promos')">โปรโมชัน 3D</button>
+          <button class="filter-pill" data-adm-tab="members" onclick="switchAdminTab('members')">สมาชิก & แสตมป์</button>
+          <button class="filter-pill" data-adm-tab="prices" onclick="switchAdminTab('prices')">ราคาสินค้า</button>
+          <button class="filter-pill" data-adm-tab="rewards" onclick="switchAdminTab('rewards')">ของรางวัล & วงล้อ</button>
+          <button class="filter-pill" data-adm-tab="codes" onclick="switchAdminTab('codes')">โค้ดส่วนลด</button>
+          <button class="filter-pill" data-adm-tab="mails" onclick="switchAdminTab('mails')">ประกาศ & จดหมาย</button>
+          <button class="filter-pill" data-adm-tab="guides" onclick="switchAdminTab('guides')">คู่มือ</button>
+          <button class="filter-pill" data-adm-tab="admins" onclick="switchAdminTab('admins')">สิทธิ์แอดมิน</button>
+          <button class="btn btn-sm" style="margin-left:auto; color:#FB7185;" onclick="logoutAdminMenu()">ออกจากระบบ</button>
+        </div>
+
+        <!-- Tab: Farming Queue -->
+        <div id="admTab-queue" class="adm-tab-panel">
+          <div class="panel" style="padding:16px; margin-bottom:14px; background:var(--bg);">
+            <div style="font-size:13px; font-weight:700; color:var(--accent); margin-bottom:8px;">เพิ่มคิวฟาร์มใหม่ (รหัสคิวจะรันต่อจาก #Q-001 อัตโนมัติ)</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin-bottom:8px;">
+              <input class="input-ctrl" id="admQCustomer" style="margin:0;" placeholder="ชื่อลูกค้า *" />
+              <input class="input-ctrl" id="admQProduct" list="admPriceSuggestions" style="margin:0;" placeholder="ชื่อสินค้า / บริการ *" />
+              <input class="input-ctrl" id="admQStaff" style="margin:0;" placeholder="พนักงานที่รับผิดชอบ *" />
+            </div>
+            <datalist id="admPriceSuggestions"></datalist>
+            <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center;">
+              <select class="input-ctrl" id="admQStatus" style="margin:0;">
+                <option value="รอคิว">รอคิว</option>
+                <option value="กำลังทำ">กำลังทำ</option>
+                <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+              </select>
+              <button class="btn btn-sm btn-primary" onclick="admAddQueue()">+ เพิ่มคิว</button>
+            </div>
+          </div>
+          <div id="admQueueList"></div>
+        </div>
+
+        <!-- Tab: 3D Promotions -->
+        <div id="admTab-promos" class="adm-tab-panel" style="display:none;">
+          <div class="panel" style="padding:16px; margin-bottom:14px; background:var(--bg);">
+            <div style="font-size:13px; font-weight:700; color:var(--accent); margin-bottom:8px;">ตั้งค่าสถิติหน้าแรก (คิวที่ส่งมอบแล้ว & เครดิต)</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; align-items:center;">
+              <input class="input-ctrl" id="admHeroDelivered" style="margin:0;" placeholder="คิวที่ส่งมอบแล้ว (เช่น 4,820)" />
+              <input class="input-ctrl" id="admHeroCredit" style="margin:0;" placeholder="เครดิต (เช่น 99.6% หรือ 1,250+)" />
+              <button type="button" class="btn btn-sm btn-primary" onclick="admSaveHeroStats()">บันทึกสถิติหน้าแรก</button>
+            </div>
+          </div>
+          <div class="panel" style="padding:16px; margin-bottom:14px; background:var(--bg);">
+            <div style="font-size:13px; font-weight:700; color:var(--accent); margin-bottom:8px;">เพิ่มโปรโมชันใหม่ (แสดงบนการ์ดโฮโลแกรม 3D ทีละ 1 การ์ด)</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin-bottom:8px;">
+              <input class="input-ctrl" id="admPromoTitle" style="margin:0;" placeholder="ชื่อโปรโมชัน *" />
+              <input class="input-ctrl" id="admPromoBadge" style="margin:0;" placeholder="ป้ายกำกับ (เช่น HOT / VIP)" />
+              <input class="input-ctrl" id="admPromoPrice" style="margin:0;" placeholder="ราคา/ส่วนลด (เช่น ฿990 หรือ -20%)" />
+              <input class="input-ctrl" id="admPromoTag" style="margin:0;" placeholder="เงื่อนไขสั้นๆ (เช่น 30 วัน)" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center;">
+              <input class="input-ctrl" id="admPromoDesc" style="margin:0;" placeholder="รายละเอียดโปรโมชัน *" />
+              <button type="button" class="btn btn-sm btn-primary" onclick="admAddPromo()">+ เพิ่มโปร</button>
+            </div>
+          </div>
+          <div id="admPromosList"></div>
+        </div>
+
+        <!-- Tab: Members & Stamps -->
+        <div id="admTab-members" class="adm-tab-panel">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px; margin-bottom:12px;">
+            <div class="panel" style="padding:14px; background:var(--bg);">
+              <div style="font-size:12.5px; font-weight:700; color:var(--accent); margin-bottom:8px;">แยก: เพิ่ม / ลบแสตมป์</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                <input class="input-ctrl" id="admEmail" style="margin:0;" placeholder="อีเมลสมาชิก" />
+                <input class="input-ctrl" id="admName" style="margin:0;" placeholder="ชื่อสมาชิก" />
+              </div>
+              <div style="display:flex; gap:8px;">
+                <input class="input-ctrl" id="admStampDelta" type="number" style="width:110px; margin:0;" value="1" placeholder="+/- แสตมป์" />
+                <button class="btn btn-sm btn-primary" style="flex:1;" onclick="admApplyStamp()">อัปเดตแสตมป์</button>
+              </div>
+            </div>
+
+            <div class="panel" style="padding:14px; background:var(--bg);">
+              <div style="font-size:12.5px; font-weight:700; color:#34D399; margin-bottom:8px;">แยก: เพิ่ม / บวก / ลบยอดสะสม</div>
+              <div style="display:grid; grid-template-columns:1fr 120px; gap:8px; margin-bottom:8px;">
+                <input class="input-ctrl" id="admSpendEmail" style="margin:0;" placeholder="อีเมลลูกค้า" />
+                <input class="input-ctrl" id="admSpendAmount" type="number" style="margin:0;" value="250" placeholder="ยอด (บาท)" />
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm btn-primary" style="flex:1;" onclick="admMutateSpend('add')">+ บวกยอด</button>
+                <button class="btn btn-sm" style="flex:1;" onclick="admMutateSpend('sub')">- ลบยอด</button>
+              </div>
+            </div>
+          </div>
+          <div id="admMembersList"></div>
+        </div>
+
+        <!-- Tab: Prices -->
+        <div id="admTab-prices" class="adm-tab-panel" style="display:none;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; padding:10px; border-radius:14px; background:var(--bg); border:1px solid var(--line);">
+            <input class="input-ctrl" id="admNewCategoryName" style="flex:1; min-width:180px; margin:0;" placeholder="เพิ่มหมวดหมู่สินค้าใหม่ เช่น โค้ดเติมเกม / ปั้นตัว" />
+            <button class="btn btn-sm" onclick="admAddCategory()" style="white-space:nowrap;">+ เพิ่มหมวดหมู่</button>
+            <div id="admCategoriesList" style="display:flex; gap:6px; flex-wrap:wrap; width:100%;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; margin-bottom:8px;">
+            <input class="input-ctrl" id="admPriceName" style="margin:0;" placeholder="ชื่อสินค้า" />
+            <select class="input-ctrl" id="admPriceCat" style="margin:0;"></select>
+            <input class="input-ctrl" id="admPriceValue" type="number" style="margin:0;" placeholder="ราคา (บาท)" />
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <input class="input-ctrl" id="admPriceNote" style="margin:0;" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)" />
+            <button class="btn btn-sm btn-primary" onclick="admAddPrice()" style="white-space:nowrap;">+ เพิ่มราคา</button>
+          </div>
+          <div id="admPricesList"></div>
+        </div>
+
+        <!-- Tab: Rewards & Wheel -->
+        <div id="admTab-rewards" class="adm-tab-panel" style="display:none;">
+          <div style="display:grid; grid-template-columns:1fr 110px 110px auto; gap:8px; margin-bottom:12px;">
+            <input class="input-ctrl" id="admRewardName" style="margin:0;" placeholder="ชื่อของรางวัลใหม่" />
+            <input class="input-ctrl" id="admRewardCost" type="number" style="margin:0;" value="5" placeholder="ดวง" />
+            <input class="input-ctrl" id="admRewardStock" type="number" style="margin:0;" value="10" placeholder="สต็อก" />
+            <button class="btn btn-sm btn-primary" onclick="admAddReward()">+ เพิ่ม</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; margin-bottom:12px;">
+            <span style="font-size:13px; color:var(--muted);">ค่าหมุนวงล้อ (ดวง/ครั้ง):</span>
+            <input class="input-ctrl" id="admWheelCost" type="number" min="1" max="10" style="width:90px; margin:0;" />
+            <button class="btn btn-sm" onclick="admSaveWheelCost()">บันทึก</button>
+          </div>
+          <div id="admRewardsList"></div>
+        </div>
+
+        <!-- Tab: Discount Codes -->
+        <div id="admTab-codes" class="adm-tab-panel" style="display:none;">
+          <div style="display:grid; grid-template-columns:180px 1fr auto; gap:8px; margin-bottom:12px;">
+            <input class="input-ctrl" id="admCodeKey" style="margin:0; text-transform:uppercase;" placeholder="รหัสโค้ด เช่น NEW99" />
+            <input class="input-ctrl" id="admCodeDesc" style="margin:0;" placeholder="รายละเอียดส่วนลด" />
+            <button class="btn btn-sm btn-primary" onclick="admAddCode()">+ สร้างโค้ด</button>
+          </div>
+          <div id="admCodesList"></div>
+        </div>
+
+        <!-- Tab: Mails & Announcements -->
+        <div id="admTab-mails" class="adm-tab-panel" style="display:none;">
+          <input class="input-ctrl" id="admMailTitle" placeholder="หัวข้อประกาศ" />
+          <input class="input-ctrl" id="admMailTarget" placeholder="อีเมลเฉพาะ (เว้นว่าง = ประกาศทั่วไป)" />
+          <input class="input-ctrl" id="admMailBody" placeholder="ข้อความประกาศ..." />
+          <button class="btn btn-sm btn-primary" style="margin-bottom:12px;" onclick="admPostMail()">ส่งประกาศ & อัปเดตแถบวิ่ง</button>
+          <div id="admMailsList"></div>
+        </div>
+
+        <!-- Tab: Guides -->
+        <div id="admTab-guides" class="adm-tab-panel" style="display:none;">
+          <div style="display:grid; grid-template-columns:1fr 180px; gap:8px; margin-bottom:8px;">
+            <input class="input-ctrl" id="admGuideTitle" style="margin:0;" placeholder="หัวข้อคู่มือ" />
+            <select class="input-ctrl" id="admGuideCat" style="margin:0;">
+              <option value="การสั่งฟาร์ม">การสั่งฟาร์ม</option>
+              <option value="ความปลอดภัยบัญชี">ความปลอดภัยบัญชี</option>
+              <option value="การรับไอเทม">การรับไอเทม</option>
+              <option value="วิธีสะสมแสตมป์">วิธีสะสมแสตมป์</option>
+            </select>
+          </div>
+          <textarea class="input-ctrl" id="admGuideSteps" rows="2" placeholder="ขั้นตอน (คั่นแต่ละข้อด้วยการขึ้นบรรทัดใหม่)"></textarea>
+          <button class="btn btn-sm btn-primary" style="margin-bottom:12px;" onclick="admAddGuide()">+ เพิ่มคู่มือ</button>
+          <div id="admGuidesList"></div>
+        </div>
+
+        <!-- Tab: Admin Emails -->
+        <div id="admTab-admins" class="adm-tab-panel" style="display:none;">
+          <div class="panel" style="padding:14px; background:var(--bg); margin-bottom:12px;">
+            <div style="font-size:13px; font-weight:700; color:#FACC15; margin-bottom:8px;">เพิ่มอีเมลแอดมิน (เจ้าของหลัก: kiattikun7126@gmail.com)</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input class="input-ctrl" id="admNewAdminEmail" type="email" style="flex:1; min-width:220px; margin:0;" placeholder="เช่น staff@apex.th" />
+              <button type="button" class="btn btn-sm btn-primary" onclick="admAddAdminEmail()">+ เพิ่มแอดมิน</button>
+            </div>
+          </div>
+          <div id="admAdminsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Sign In / Sign Up / Profile) -->
+  <div class="backdrop modal-mode" id="authBackdrop" onclick="if(event.target===this)closeAuthModal()">
+    <div class="modal-box" style="width:min(460px, 95vw);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0; font-size:21px;" id="authModalTitle">เข้าสู่ระบบ / สมัครสมาชิก</h3>
+          <div style="font-size:12px; color:var(--muted);">ซิงก์กับระบบแสตมป์ โค้ดส่วนลด และอันดับยอดสะสม</div>
+        </div>
+        <button class="btn btn-sm" onclick="closeAuthModal()">ปิด ✕</button>
+      </div>
+
+      <!-- Logged Out View -->
+      <div id="authGuestView">
+        <div class="filter-pills" style="margin-bottom:14px;">
+          <button class="filter-pill active" id="authTabSignIn" onclick="switchAuthTab('signin')">เข้าสู่ระบบ (Sign In)</button>
+          <button class="filter-pill" id="authTabSignUp" onclick="switchAuthTab('signup')">สมัครสมาชิก (Sign Up)</button>
+        </div>
+
+        <div id="authSignInForm">
+          <input class="input-ctrl" id="signInEmail" type="email" placeholder="อีเมลสมาชิก" />
+          <input class="input-ctrl" id="signInPassword" type="password" placeholder="รหัสผ่าน" onkeydown="if(event.key==='Enter')handleSignIn()" />
+          <button class="btn btn-primary" style="width:100%;" onclick="handleSignIn()">เข้าสู่ระบบ</button>
+        </div>
+
+        <div id="authSignUpForm" style="display:none;">
+          <input class="input-ctrl" id="signUpName" type="text" placeholder="ชื่อผู้เล่น / ชื่อที่แสดง *" />
+          <input class="input-ctrl" id="signUpEmail" type="email" placeholder="อีเมล *" />
+          <input class="input-ctrl" id="signUpPassword" type="password" placeholder="รหัสผ่าน (อย่างน้อย 4 ตัวอักษร) *" />
+          <input class="input-ctrl" id="signUpPasswordConfirm" type="password" placeholder="ยืนยันรหัสผ่าน *" onkeydown="if(event.key==='Enter')handleSignUp()" />
+          <button class="btn btn-primary" style="width:100%;" onclick="handleSignUp()">สร้างบัญชีสมาชิก</button>
+        </div>
+      </div>
+
+      <!-- Logged In Profile View -->
+      <div id="authProfileView" style="display:none;">
+        <div class="panel" style="padding:16px; background:var(--bg); margin-bottom:14px;">
+          <div style="font-size:12px; color:var(--accent); font-weight:700;">APEX MEMBER</div>
+          <div style="font-size:20px; font-weight:800; margin:4px 0;" id="profileName">-</div>
+          <div style="font-size:13px; color:var(--muted);" id="profileEmail">-</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+            <div class="queue-stat" style="padding:10px 12px;">
+              <small>ยอดสะสม</small>
+              <strong class="font-tech" id="profileSpend" style="font-size:18px;">฿0</strong>
+            </div>
+            <div class="queue-stat" style="padding:10px 12px;">
+              <small>แสตมป์</small>
+              <strong class="font-tech" id="profileStamps" style="font-size:18px;">0 ดวง</strong>
+            </div>
+          </div>
+        </div>
+        <button class="btn" style="width:100%; color:#FB7185; border-color:rgba(251, 113, 133, 0.4);" onclick="handleSignOut()">ออกจากระบบ (Sign Out)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const THEME_PRESETS = {
+      cyber:   { accent: '#22D3EE', accent2: '#38BDF8', bg: '#07090F' },
+      crimson: { accent: '#FF3B5C', accent2: '#FB7185', bg: '#0B070A' },
+      volt:    { accent: '#C8FF2E', accent2: '#A3E635', bg: '#080B06' },
+      gold:    { accent: '#FACC15', accent2: '#F59E0B', bg: '#0B0905' },
+      violet:  { accent: '#A855F7', accent2: '#EC4899', bg: '#090711' }
+    };
+
+    const STORE_KEY = 'APEX_STORE_EXT_V1';
+    const OWNER_EMAIL = 'kiattikun7126@gmail.com';
+    const defaultExt = {
+      theme: THEME_PRESETS.cyber,
+      gasConfig: { url: '', token: '', autoSync: true, lastSync: '' },
+      adminEmails: [OWNER_EMAIL],
+      stampMax: 10,
+      stampAccount: 'apex@gmail.com',
+      stampsByEmail: { 'apex@gmail.com': 6, 'neon@apex.th': 4 },
+      heroStats: { delivered: '4,820', credit: '1,250+' },
+      wheelCost: 2,
+      wheelRotation: 0,
+      wheelPrizes: [
+        { label: 'ฟรี +1 ดวง', type: 'stamp', value: 1 },
+        { label: 'ส่วนลด ฿50', type: 'coupon', value: 0 },
+        { label: 'ฟรี +2 ดวง', type: 'stamp', value: 2 },
+        { label: 'ส่วนลด ฿100', type: 'coupon', value: 0 },
+        { label: 'ลัดคิวฟรี', type: 'vip', value: 0 },
+        { label: 'โชคดีรอบหน้า', type: 'none', value: 0 }
+      ],
+      rewards: [
+        { id: 'r1', name: 'บัตรฟาร์มฟรี 1 ชม.', cost: 5, stock: 15 },
+        { id: 'r2', name: 'ส่วนลดเติมเกม ฿150', cost: 8, stock: 10 },
+        { id: 'r3', name: 'แพ็กฟาร์มบอส VIP ฟรี', cost: 10, stock: 5 }
+      ],
+      redemptions: [],
+      codes: [
+        { code: 'APEX100', desc: 'ลด ฿100 สำหรับคิวฟาร์ม ฿500 ขึ้นไป' },
+        { code: 'FARM50', desc: 'ลด ฿50 สำหรับคิวแรกของวัน' }
+      ],
+      priceCategories: ['ฟาร์มไอเทม', 'เติมเกม', 'VIP Pass'],
+      promotions: [
+        {
+          id: 'p1',
+          codeTag: 'APEX HOLO PROMO // S4',
+          badge: 'HOT PROMO',
+          subtitle: 'LIMITED SEASON OFFER',
+          title: 'Apex Black Core',
+          desc: 'เอียงเมาส์เพื่อดูแสงสะท้อนโฮโลแกรม รับสิทธิ์ลัดคิว Turbo ฟรี 2 ครั้ง และส่วนลดทุกแพ็กเกจฟาร์ม',
+          priceLabel: 'ราคาโปรโมชัน',
+          priceText: '฿1,490',
+          tag: 'VIP 30 วัน'
+        },
+        {
+          id: 'p2',
+          codeTag: 'BOSS RUSH // FLASH',
+          badge: 'SAVE 25%',
+          subtitle: 'BUNDLE FARMING DEAL',
+          title: 'เหมาฟาร์มบอส 5 รอบ + แถมฟรี 1',
+          desc: 'คุ้มสุดสำหรับสายปั้นไอเทม พร้อมคลิปหลักฐานทุกจุดและสิทธิ์สะสมแสตมป์ 2 เท่า',
+          priceLabel: 'ราคาพิเศษ',
+          priceText: '฿1,190',
+          tag: 'จำนวนจำกัด'
+        }
+      ],
+      promoActiveIndex: 0,
+      prices: [
+        { id: 'pr1', name: 'ฟาร์มเวล & เงินตั้งต้น', cat: 'ฟาร์มไอเทม', note: 'ปั้นตัวละครพร้อมลงแรงก์', price: 450 },
+        { id: 'pr2', name: 'เติมเครดิตด่วน (Instant)', cat: 'เติมเกม', note: 'เติมตรงเข้าไอดีในไม่กี่นาที', price: 590 },
+        { id: 'pr3', name: 'เหมาฟาร์มบอส 5 รอบ', cat: 'ฟาร์มไอเทม', note: 'พร้อมคลิปหลักฐานทุกจุด', price: 1290 },
+        { id: 'pr4', name: 'APEX Turbo Pass 7 วัน', cat: 'VIP Pass', note: 'ลัดคิวเข้าเลนด่วนพิเศษ', price: 790 }
+      ],
+      queues: [
+        { id: 'Q-001', customer: 'KaitoZero', product: 'เหมาฟาร์มบอส 5 รอบ', staff: 'พี่บอส (Staff A)', status: 'กำลังทำ', progress: 72 },
+        { id: 'Q-002', customer: 'NeonStriker', product: 'ฟาร์มเวล & เงินตั้งต้น', staff: 'น้องมิ้น (Staff B)', status: 'กำลังทำ', progress: 35 },
+        { id: 'Q-003', customer: 'ValkyrieTH', product: 'APEX Turbo Pass 7 วัน', staff: 'พี่บอส (Staff A)', status: 'รอคิว', progress: 0 },
+        { id: 'Q-004', customer: 'CyberFox', product: 'เติมเครดิตด่วน (Instant)', staff: 'น้องเจมส์ (Staff C)', status: 'เสร็จสิ้น', progress: 100 }
+      ],
+      codeClaims: [],
+      members: [
+        { name: 'KaitoZero', email: 'apex@gmail.com', spend: 18500 },
+        { name: 'NeonStriker', email: 'neon@apex.th', spend: 14200 },
+        { name: 'ValkyrieTH', email: 'valk@apex.th', spend: 11900 },
+        { name: 'CyberFox', email: 'fox@apex.th', spend: 7600 },
+        { name: 'BoltRunner', email: 'bolt@apex.th', spend: 4300 }
+      ],
+      users: [
+        { name: 'Owner Apex', email: 'kiattikun7126@gmail.com', password: '1234' },
+        { name: 'Apex Member', email: 'apex@gmail.com', password: '1234' },
+        { name: 'NeonStriker', email: 'neon@apex.th', password: '1234' }
+      ],
+      currentUser: null,
+      mails: [
+        { id: 'm1', title: 'เปิดคิวฟาร์มซีซันใหม่', target: '', body: 'APEX SHOP TEAM พร้อมรับคิวฟาร์มบอส & เติมเกมด่วน 24 ชม. เช็กความคืบหน้าคิวได้สดๆ!' },
+        { id: 'm2', title: 'โค้ดส่วนลดพิเศษประจำสัปดาห์', target: '', body: 'กรอกโค้ด APEX100 หรือ FARM50 ในหน้ากรอกโค้ดเพื่อรับสิทธิ์' },
+        { id: 'm3', title: 'จดหมายเฉพาะสมาชิก VIP', target: 'apex@gmail.com', body: 'คุณได้รับสิทธิ์ลัดคิว Turbo ฟรี 1 ครั้งในรอบนี้' }
+      ],
+      guides: [
+        {
+          id: 'g1',
+          category: 'การสั่งฟาร์ม',
+          title: 'วิธีจองคิวฟาร์มไอเทมให้ไวที่สุด',
+          steps: [
+            'ตรวจสอบราคาสินค้าและหมวดหมู่ที่ต้องการ',
+            'แจ้งรายละเอียดให้แอดมินเพิ่มคิวในระบบหลังบ้าน',
+            'ติดตามรหัสคิว #Q-001 และความคืบหน้าได้แบบเรียลไทม์'
+          ]
+        }
+      ],
+      readIds: []
+    };
+
+    function normalizeQueues() {
+      const arr = Array.isArray(extState.queues) ? extState.queues : [];
+      extState.queues = arr.map((q, idx) => {
+        const status = ['รอคิว', 'กำลังทำ', 'เสร็จสิ้น'].includes(q.status) ? q.status : 'รอคิว';
+        return {
+          id: `Q-${String(idx + 1).padStart(3, '0')}`,
+          customer: String(q.customer || q.player || 'ลูกค้าทั่วไป').trim(),
+          product: String(q.product || q.pkg || 'แพ็กเกจฟาร์ม').trim(),
+          staff: String(q.staff || 'รอจัดสรรพนักงาน').trim(),
+          status
+        };
+      });
+    }
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+        const merged = { ...defaultExt, ...raw };
+        if (!Array.isArray(merged.queues) || !merged.queues.length) merged.queues = defaultExt.queues;
+        const baseUsers = Array.isArray(defaultExt.users) ? defaultExt.users : [];
+        const rawUsers = Array.isArray(merged.users) ? merged.users : [];
+        const byEmail = new Map();
+        baseUsers.forEach(u => {
+          if (u && u.email) {
+            const email = String(u.email).trim().toLowerCase();
+            byEmail.set(email, { ...u, email, password: String(u.password ?? '').trim() });
+          }
+        });
+        rawUsers.forEach(u => {
+          if (u && u.email) {
+            const email = String(u.email).trim().toLowerCase();
+            const existing = byEmail.get(email);
+            const rawPass = String(u.password ?? '').trim();
+            byEmail.set(email, {
+              ...u,
+              email,
+              password: rawPass || (existing ? existing.password : '')
+            });
+          }
+        });
+        merged.users = Array.from(byEmail.values());
+        const baseAdmins = [OWNER_EMAIL];
+        const rawAdmins = Array.isArray(merged.adminEmails) ? merged.adminEmails : [];
+        merged.adminEmails = Array.from(new Set(
+          [...baseAdmins, ...rawAdmins].map(e => String(e || '').trim().toLowerCase()).filter(Boolean)
+        ));
+        return merged;
+      } catch {
+        return { ...defaultExt };
+      }
+    }
+
+    let extState = loadState();
+    normalizeQueues();
+    function saveExt() {
+      normalizeQueues();
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(extState)); } catch {}
+      scheduleGasSync();
+    }
+
+    // Google Apps Script (Web App) Database Sync
+    let _gasSyncTimer = null;
+    let _gasPulling = false;
+
+    function getGasConfig() {
+      const cfg = extState.gasConfig || {};
+      return {
+        url: String(cfg.url || '').trim(),
+        token: String(cfg.token || '').trim(),
+        autoSync: cfg.autoSync !== false,
+        lastSync: String(cfg.lastSync || '')
+      };
+    }
+
+    function setGasStatus(text, isError = false) {
+      const el = document.getElementById('gasSyncStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = isError ? '#FB7185' : 'var(--muted)';
+    }
+
+    function syncGasInputsFromState() {
+      const cfg = getGasConfig();
+      const urlEl = document.getElementById('gasWebAppUrl');
+      const tokEl = document.getElementById('gasApiToken');
+      if (urlEl && urlEl.value !== cfg.url) urlEl.value = cfg.url;
+      if (tokEl && tokEl.value !== cfg.token) tokEl.value = cfg.token;
+      if (cfg.url) {
+        setGasStatus(`พร้อมเชื่อมต่อ GAS${cfg.lastSync ? ' • ซิงก์ล่าสุด ' + cfg.lastSync : ''}`);
+      } else {
+        setGasStatus('โหมด LocalStorage • ยังไม่ได้เชื่อมต่อ Google Apps Script');
+      }
+    }
+
+    function saveGasConfig() {
+      const url = (document.getElementById('gasWebAppUrl')?.value || '').trim();
+      const token = (document.getElementById('gasApiToken')?.value || '').trim();
+      extState.gasConfig = {
+        ...(extState.gasConfig || {}),
+        url,
+        token,
+        autoSync: true
+      };
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(extState)); } catch {}
+      syncGasInputsFromState();
+    }
+
+    function buildExportPayload() {
+      normalizeQueues();
+      return {
+        theme: extState.theme,
+        heroStats: extState.heroStats,
+        stampMax: extState.stampMax,
+        stampAccount: extState.stampAccount,
+        stampsByEmail: extState.stampsByEmail,
+        wheelCost: extState.wheelCost,
+        wheelRotation: extState.wheelRotation,
+        wheelPrizes: extState.wheelPrizes,
+        rewards: extState.rewards,
+        redemptions: extState.redemptions,
+        codes: extState.codes,
+        priceCategories: extState.priceCategories,
+        prices: extState.prices,
+        queues: extState.queues,
+        codeClaims: extState.codeClaims,
+        members: extState.members,
+        users: extState.users,
+        mails: extState.mails,
+        guides: extState.guides,
+        readIds: extState.readIds
+      };
+    }
+
+    function applyRemoteState(remoteData) {
+      if (!remoteData || typeof remoteData !== 'object') return;
+      const keepGas = getGasConfig();
+      const localUsers = Array.isArray(extState.users) ? extState.users : [];
+      const merged = { ...extState };
+      [
+        'theme', 'heroStats', 'adminEmails', 'stampMax', 'stampAccount', 'stampsByEmail', 'wheelCost',
+        'wheelRotation', 'wheelPrizes', 'rewards', 'redemptions', 'codes',
+        'priceCategories', 'promotions', 'promoActiveIndex', 'prices', 'queues', 'codeClaims', 'members',
+        'mails', 'guides', 'readIds', 'users'
+      ].forEach((k) => {
+        if (remoteData[k] !== undefined && remoteData[k] !== null) merged[k] = remoteData[k];
+      });
+      merged.gasConfig = keepGas;
+      // รวมรายชื่อ users จากเครื่องและฝั่ง GAS โดยไม่ทำรหัสผ่านของบัญชีที่สมัครไว้หาย
+      const userMap = new Map();
+      (defaultExt.users || []).forEach(u => {
+        const email = String(u.email || '').trim().toLowerCase();
+        if (email) userMap.set(email, { ...u, email, password: String(u.password ?? '').trim() });
+      });
+      (Array.isArray(remoteData.users) ? remoteData.users : []).forEach(u => {
+        const email = String(u.email || '').trim().toLowerCase();
+        if (email) {
+          const prev = userMap.get(email);
+          const pass = String(u.password ?? '').trim();
+          userMap.set(email, { ...u, email, password: pass || (prev ? prev.password : '') });
+        }
+      });
+      localUsers.forEach(u => {
+        const email = String(u.email || '').trim().toLowerCase();
+        if (email) {
+          const prev = userMap.get(email);
+          const pass = String(u.password ?? '').trim();
+          userMap.set(email, { ...u, email, password: pass || (prev ? prev.password : '') });
+        }
+      });
+      merged.users = Array.from(userMap.values());
+      merged.adminEmails = Array.from(new Set(
+        [OWNER_EMAIL, ...(Array.isArray(merged.adminEmails) ? merged.adminEmails : [])]
+          .map(e => String(e || '').trim().toLowerCase()).filter(Boolean)
+      ));
+      extState = merged;
+      normalizeQueues();
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(extState)); } catch {}
+      renderAuthUI();
+      renderHeroStats();
+      renderQueue();
+      renderPromoCard();
+      renderPriceFilters();
+      renderPrices();
+      renderStamps();
+      renderCodes();
+      renderGuides();
+      renderLeaderboard();
+      renderTickerAndInbox();
+      if (adminLoggedIn) renderAdminMenu();
+    }
+
+    async function gasTestConnection() {
+      const cfg = getGasConfig();
+      if (!cfg.url) return showToast('กรอก Google Apps Script Web App URL ก่อน');
+      setGasStatus('กำลังทดสอบการเชื่อมต่อ...');
+      try {
+        const sep = cfg.url.includes('?') ? '&' : '?';
+        const q = `${cfg.url}${sep}action=ping${cfg.token ? '&token=' + encodeURIComponent(cfg.token) : ''}`;
+        const res = await fetch(q, { method: 'GET' });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Ping failed');
+        setGasStatus(`เชื่อมต่อสำเร็จ • Sheet: ${json.spreadsheet || 'APEX_DB'}`);
+        showToast('เชื่อมต่อ Google Apps Script สำเร็จ');
+      } catch (err) {
+        setGasStatus(`เชื่อมต่อไม่สำเร็จ: ${err.message}`, true);
+        showToast('เชื่อมต่อ GAS ไม่สำเร็จ');
+      }
+    }
+
+    async function gasPullFromSheet(notify = false) {
+      const cfg = getGasConfig();
+      if (!cfg.url) {
+        if (notify) showToast('กรอก Google Apps Script Web App URL ก่อน');
+        return;
+      }
+      if (_gasPulling) return;
+      _gasPulling = true;
+      setGasStatus('กำลังดึงข้อมูลจาก Google Sheets...');
+      try {
+        const sep = cfg.url.includes('?') ? '&' : '?';
+        const q = `${cfg.url}${sep}action=getState${cfg.token ? '&token=' + encodeURIComponent(cfg.token) : ''}`;
+        const res = await fetch(q, { method: 'GET' });
+        const json = await res.json();
+        if (!json.ok || !json.data) throw new Error(json.error || 'Invalid response');
+        applyRemoteState(json.data);
+        extState.gasConfig = { ...cfg, lastSync: new Date().toLocaleTimeString('th-TH') };
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(extState)); } catch {}
+        syncGasInputsFromState();
+        if (notify) showToast('ดึงข้อมูลจาก Google Sheets แล้ว');
+      } catch (err) {
+        setGasStatus(`ดึงข้อมูลไม่สำเร็จ: ${err.message}`, true);
+        if (notify) showToast('ดึงข้อมูลจาก GAS ไม่สำเร็จ');
+      } finally {
+        _gasPulling = false;
+      }
+    }
+
+    async function gasPushToSheet(notify = false) {
+      const cfg = getGasConfig();
+      if (!cfg.url || !cfg.autoSync && !notify) return;
+      setGasStatus('กำลังซิงก์ข้อมูลขึ้น Google Sheets...');
+      try {
+        const res = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveState',
+            token: cfg.token,
+            payload: buildExportPayload()
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Save failed');
+        extState.gasConfig = { ...cfg, lastSync: new Date().toLocaleTimeString('th-TH') };
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(extState)); } catch {}
+        syncGasInputsFromState();
+        if (notify) showToast('ซิงก์ข้อมูลขึ้น Google Sheets สำเร็จ');
+      } catch (err) {
+        setGasStatus(`ซิงก์ไม่สำเร็จ: ${err.message}`, true);
+        if (notify) showToast('ซิงก์ขึ้น GAS ไม่สำเร็จ');
+      }
+    }
+
+    function scheduleGasSync() {
+      const cfg = getGasConfig();
+      if (!cfg.url || !cfg.autoSync) return;
+      clearTimeout(_gasSyncTimer);
+      _gasSyncTimer = setTimeout(() => {
+        gasPushToSheet(false);
+      }, 900);
+    }
+
+    let adminLoggedIn = false;
+    let soundOn = true;
+    let isWheelSpinning = false;
+    let currentPriceCat = 'all';
+
+    function playTone(freq = 660, dur = 0.06, type = 'triangle') {
+      if (!soundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = 0.032;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch {}
+    }
+
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('button, a, .ticker-bar, .filter-pill');
+      if (!target) return;
+      if (target.classList.contains('btn-primary')) playTone(820, 0.07, 'sine');
+      else playTone(560, 0.04, 'triangle');
+    });
+
+    function applyThemeValues(t) {
+      extState.theme = t;
+      document.documentElement.style.setProperty('--accent', t.accent);
+      document.documentElement.style.setProperty('--accent-2', t.accent2);
+      document.documentElement.style.setProperty('--bg', t.bg);
+      document.documentElement.style.setProperty('--glow', `${t.accent}38`);
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(extState)); } catch {}
+    }
+    function applyPreset(key) { applyThemeValues(THEME_PRESETS[key]); showToast(`ใช้ธีม ${key.toUpperCase()}`); }
+    function resetThemeStudio() { applyThemeValues(THEME_PRESETS.cyber); showToast('รีเซ็ตธีมเริ่มต้นแล้ว'); }
+    function openStudio() { document.getElementById('studioBackdrop').classList.add('open'); }
+    function closeStudio() { document.getElementById('studioBackdrop').classList.remove('open'); }
+
+    function statusBadgeClass(status) {
+      if (status === 'กำลังทำ') return 'status-running';
+      if (status === 'เสร็จสิ้น') return 'status-done';
+      return 'status-waiting';
+    }
+
+    function filterQueue(status, btn) {
+      filterQueue._status = status;
+      document.querySelectorAll('#queueFilterPills .filter-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderQueue();
+    }
+    filterQueue._status = 'all';
+
+    function renderQueue() {
+      normalizeQueues();
+      const list = extState.queues || [];
+      const qSearch = (document.getElementById('queueSearchInput')?.value || '').trim().toLowerCase();
+      const qStatus = filterQueue._status || 'all';
+
+      const totalEl = document.getElementById('qStatTotal');
+      const runEl = document.getElementById('qStatRunning');
+      const waitEl = document.getElementById('qStatWaiting');
+      const doneEl = document.getElementById('qStatDone');
+      const navCount = document.getElementById('activeQueueCount');
+
+      const runningCount = list.filter(q => q.status === 'กำลังทำ').length;
+      const waitingCount = list.filter(q => q.status === 'รอคิว').length;
+      const doneCount = list.filter(q => q.status === 'เสร็จสิ้น').length;
+
+      if (totalEl) totalEl.textContent = list.length;
+      if (runEl) runEl.textContent = runningCount;
+      if (waitEl) waitEl.textContent = waitingCount;
+      if (doneEl) doneEl.textContent = doneCount;
+      if (navCount) navCount.textContent = runningCount + waitingCount;
+
+      const filtered = list.filter(q => {
+        const matchStatus = qStatus === 'all' || q.status === qStatus;
+        const hay = `${q.id} ${q.customer} ${q.product} ${q.staff} ${q.status}`.toLowerCase();
+        return matchStatus && (!qSearch || hay.includes(qSearch));
+      });
+
+      const grid = document.getElementById('queueGrid');
+      if (!grid) return;
+      grid.innerHTML = filtered.length ? filtered.map(q => `
+        <div class="queue-card ${q.status === 'กำลังทำ' ? 'active-slot' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong class="font-tech" style="color:var(--accent); font-size:15px;">#${q.id}</strong>
+            <span class="status-pill ${statusBadgeClass(q.status)}">${q.status}</span>
+          </div>
+          <div>
+            <div style="font-size:18px; font-weight:800;">${q.customer}</div>
+            <div style="font-size:13.5px; color:var(--muted); margin-top:2px;">สินค้า: <strong style="color:var(--ink);">${q.product}</strong></div>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted); padding-top:8px; border-top:1px solid var(--line);">
+            พนักงาน: <span style="color:var(--ink);">${q.staff}</span>
+          </div>
+        </div>
+      `).join('') : '<p style="color:var(--muted);">ไม่พบคิวฟาร์มที่ตรงกับเงื่อนไข</p>';
+    }
+
+    // 3D Hologram Single-Card Promotion Carousel
+    function renderHeroStats() {
+      const stats = extState.heroStats || defaultExt.heroStats;
+      const delEl = document.getElementById('heroDeliveredCount');
+      const credEl = document.getElementById('heroCreditCount');
+      if (delEl) delEl.textContent = stats.delivered ?? '0';
+      if (credEl) credEl.textContent = stats.credit ?? '0';
+    }
+
+    function admSaveHeroStats() {
+      const delivered = (document.getElementById('admHeroDelivered')?.value || '').trim() || '0';
+      const credit = (document.getElementById('admHeroCredit')?.value || '').trim() || '0';
+      extState.heroStats = { delivered, credit };
+      saveExt();
+      renderHeroStats();
+      showToast('บันทึกสถิติหน้าแรกเรียบร้อยแล้ว');
+    }
+
+    function getPromotions() {
+      const list = Array.isArray(extState.promotions) ? extState.promotions.filter(Boolean) : [];
+      if (list.length) return list;
+      return [{
+        id: 'p-default',
+        codeTag: 'APEX HOLO PROMO',
+        badge: 'PROMO',
+        subtitle: 'SPECIAL OFFER',
+        title: 'โปรโมชันพิเศษ Apex Shop',
+        desc: 'เพิ่มโปรโมชันใหม่ได้จากเมนูหลังบ้านแอดมิน (แท็บ โปรโมชัน 3D)',
+        priceLabel: 'ราคาโปรโมชัน',
+        priceText: '฿0',
+        tag: 'READY'
+      }];
+    }
+
+    function renderPromoCard() {
+      const promos = getPromotions();
+      const idx = Math.max(0, Math.min(promos.length - 1, Number(extState.promoActiveIndex) || 0));
+      extState.promoActiveIndex = idx;
+      const p = promos[idx];
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText('holoSeasonTag', p.codeTag || `APEX HOLO PROMO // #${idx + 1}`);
+      setText('holoBadgeChip', p.badge || '3D PROMO');
+      setText('holoSubtitle', p.subtitle || 'HOLOGRAPHIC PROMO CARD');
+      setText('holoTitle', p.title || 'Apex Promo');
+      setText('holoDesc', p.desc || '');
+      setText('holoPriceLabel', p.priceLabel || 'ราคาโปรโมชัน');
+      setText('holoPrice', p.priceText || '฿0');
+      setText('holoTagBtn', p.tag || 'PROMO');
+
+      const dotsEl = document.getElementById('holoDots');
+      if (dotsEl) {
+        dotsEl.innerHTML = promos.map((item, i) => `
+          <button type="button" class="holo-dot ${i === idx ? 'active' : ''}" onclick="setPromoSlide(${i})" title="${String(item.title || '').replace(/"/g, '&quot;')}" aria-label="โปรโมชันที่ ${i + 1}"></button>
+        `).join('');
+      }
+    }
+
+    function setPromoSlide(idx) {
+      const promos = getPromotions();
+      extState.promoActiveIndex = ((idx % promos.length) + promos.length) % promos.length;
+      saveExt();
+      renderPromoCard();
+    }
+
+    function prevPromoSlide() { setPromoSlide((Number(extState.promoActiveIndex) || 0) - 1); }
+    function nextPromoSlide() { setPromoSlide((Number(extState.promoActiveIndex) || 0) + 1); }
+
+    function admAddPromo() {
+      const title = (document.getElementById('admPromoTitle')?.value || '').trim();
+      const badge = (document.getElementById('admPromoBadge')?.value || '').trim() || 'HOT PROMO';
+      const priceText = (document.getElementById('admPromoPrice')?.value || '').trim() || 'พิเศษ';
+      const tag = (document.getElementById('admPromoTag')?.value || '').trim() || 'โปรใหม่';
+      const desc = (document.getElementById('admPromoDesc')?.value || '').trim();
+      if (!title || !desc) return showToast('กรอกชื่อโปรโมชันและรายละเอียดให้ครบ');
+
+      extState.promotions = extState.promotions || [];
+      const newPromo = {
+        id: 'prmo_' + Date.now(),
+        codeTag: `APEX HOLO PROMO // ${String(badge).toUpperCase()}`,
+        badge,
+        subtitle: 'ADMIN FEATURED PROMO',
+        title,
+        desc,
+        priceLabel: 'ราคาโปรโมชัน',
+        priceText,
+        tag
+      };
+      extState.promotions.unshift(newPromo);
+      extState.promoActiveIndex = 0;
+
+      ['admPromoTitle', 'admPromoBadge', 'admPromoPrice', 'admPromoTag', 'admPromoDesc'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
+      saveExt();
+      renderPromoCard();
+      renderAdminMenu();
+      launchConfetti();
+      showToast(`เพิ่มโปรโมชัน "${title}" และแสดงบนการ์ด 3D แล้ว`);
+    }
+
+    function admSetActivePromo(idx) {
+      extState.promoActiveIndex = idx;
+      saveExt();
+      renderPromoCard();
+      renderAdminMenu();
+      showToast('สลับการ์ดโปรโมชัน 3D แล้ว');
+    }
+
+    function admDeletePromo(id) {
+      extState.promotions = (extState.promotions || []).filter(p => p.id !== id);
+      extState.promoActiveIndex = 0;
+      saveExt();
+      renderPromoCard();
+      renderAdminMenu();
+      showToast('ลบโปรโมชันแล้ว');
+    }
+
+    // Admin Backoffice
+    function isCurrentUserAdmin() {
+      const email = String(extState.currentUser?.email || '').trim().toLowerCase();
+      if (!email) return false;
+      const list = Array.isArray(extState.adminEmails) ? extState.adminEmails : [OWNER_EMAIL];
+      return email === OWNER_EMAIL || list.some(e => String(e || '').trim().toLowerCase() === email);
+    }
+
+    function syncAdminButtonVisibility() {
+      const btn = document.getElementById('adminNavBtn');
+      const allowed = isCurrentUserAdmin();
+      if (btn) btn.style.display = allowed ? 'inline-flex' : 'none';
+      if (!allowed) {
+        adminLoggedIn = false;
+        document.getElementById('adminBackdrop')?.classList.remove('open');
+      }
+    }
+
+    function openAdminMenu() {
+      if (!isCurrentUserAdmin()) {
+        return showToast('เฉพาะอีเมลแอดมินที่ได้รับอนุญาตเท่านั้นที่เข้าหลังบ้านได้');
+      }
+      document.getElementById('adminBackdrop').classList.add('open');
+      renderAdminMenu();
+    }
+    function closeAdminMenu() { document.getElementById('adminBackdrop').classList.remove('open'); }
+    function loginAdminMenu() {
+      if (!isCurrentUserAdmin()) return showToast('บัญชีนี้ไม่มีสิทธิ์เข้าหลังบ้านแอดมิน');
+      const pass = (document.getElementById('adminPassInput')?.value || '').trim();
+      if (pass !== 'apex1234') return showToast('รหัสผ่านแอดมินไม่ถูกต้อง');
+      adminLoggedIn = true;
+      document.getElementById('adminPassInput').value = '';
+      renderAdminMenu();
+      showToast('เข้าสู่ระบบหลังบ้านแอดมินแล้ว');
+    }
+    function logoutAdminMenu() {
+      adminLoggedIn = false;
+      renderAdminMenu();
+      showToast('ออกจากระบบหลังบ้านแล้ว');
+    }
+    function switchAdminTab(tab) {
+      document.querySelectorAll('#adminTabsRow .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.admTab === tab));
+      document.querySelectorAll('.adm-tab-panel').forEach(p => { p.style.display = p.id === `admTab-${tab}` ? 'block' : 'none'; });
+    }
+
+    function admAddAdminEmail() {
+      const currentEmail = String(extState.currentUser?.email || '').trim().toLowerCase();
+      if (currentEmail !== OWNER_EMAIL) {
+        return showToast(`เฉพาะเจ้าของหลัก (${OWNER_EMAIL}) เท่านั้นที่เพิ่ม/ลบอีเมลแอดมินได้`);
+      }
+      const inp = document.getElementById('admNewAdminEmail');
+      const email = String(inp?.value || '').trim().toLowerCase();
+      if (!email || !email.includes('@')) return showToast('กรอกอีเมลแอดมินให้ถูกต้อง');
+      extState.adminEmails = Array.from(new Set([OWNER_EMAIL, ...(extState.adminEmails || []), email]));
+      if (inp) inp.value = '';
+      saveExt();
+      renderAdminAdmins();
+      syncAdminButtonVisibility();
+      showToast(`เพิ่ม ${email} เป็นแอดมินแล้ว`);
+    }
+
+    function admRemoveAdminEmail(email) {
+      const target = String(email || '').trim().toLowerCase();
+      if (target === OWNER_EMAIL) return showToast('ไม่สามารถลบอีเมลเจ้าของหลักได้');
+      const currentEmail = String(extState.currentUser?.email || '').trim().toLowerCase();
+      if (currentEmail !== OWNER_EMAIL) {
+        return showToast(`เฉพาะเจ้าของหลัก (${OWNER_EMAIL}) เท่านั้นที่ลบอีเมลแอดมินได้`);
+      }
+      extState.adminEmails = (extState.adminEmails || []).filter(e => String(e || '').trim().toLowerCase() !== target);
+      saveExt();
+      renderAdminAdmins();
+      syncAdminButtonVisibility();
+      showToast(`นำ ${target} ออกจากสิทธิ์แอดมินแล้ว`);
+    }
+
+    function renderAdminAdmins() {
+      const wrap = document.getElementById('admAdminsList');
+      if (!wrap) return;
+      const list = Array.from(new Set([OWNER_EMAIL, ...(extState.adminEmails || [])]));
+      const isOwner = String(extState.currentUser?.email || '').trim().toLowerCase() === OWNER_EMAIL;
+      wrap.innerHTML = list.map(email => {
+        const isOwnerRow = email === OWNER_EMAIL;
+        return `
+          <div class="bag-item">
+            <div>
+              <strong class="font-tech" style="color:var(--accent);">${email}</strong>
+              <span class="status-pill ${isOwnerRow ? 'status-running' : 'status-waiting'}" style="margin-left:8px;">${isOwnerRow ? 'เจ้าของหลัก' : 'แอดมิน'}</span>
+            </div>
+            ${isOwnerRow ? '' : `<button type="button" class="btn btn-sm" ${isOwner ? '' : 'disabled'} onclick="admRemoveAdminEmail('${email.replace(/'/g, "\\'")}')">ลบสิทธิ์</button>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminMenu() {
+      if (!isCurrentUserAdmin()) {
+        syncAdminButtonVisibility();
+        return;
+      }
+      document.getElementById('adminLoginView').style.display = adminLoggedIn ? 'none' : 'block';
+      document.getElementById('adminDashView').style.display = adminLoggedIn ? 'block' : 'none';
+      document.getElementById('adminStatusLabel').textContent = adminLoggedIn ? `ยืนยันสิทธิ์แอดมินแล้ว • ${extState.currentUser?.email}` : 'ยังไม่ได้ยืนยันสิทธิ์แอดมิน';
+      if (!adminLoggedIn) return;
+
+      syncGasInputsFromState();
+      renderAdminQueue();
+      renderAdminPromos();
+      renderAdminAdmins();
+      document.getElementById('admWheelCost').value = extState.wheelCost || 2;
+
+      document.getElementById('admMembersList').innerHTML = (extState.members || []).map(m => `
+        <div class="bag-item">
+          <div>
+            <strong>${m.name}</strong> <span style="font-size:12px; color:var(--muted);">(${m.email})</span>
+            <div style="font-size:12px; color:var(--accent);">ยอด ฿${m.spend.toLocaleString()} • แสตมป์ ${extState.stampsByEmail[m.email.toLowerCase()] || 0} ดวง</div>
+          </div>
+          <button class="btn btn-sm" onclick="document.getElementById('admEmail').value='${m.email}'; document.getElementById('admName').value='${m.name}';">เลือก</button>
+        </div>
+      `).join('');
+
+      document.getElementById('admRewardsList').innerHTML = (extState.rewards || []).map(r => `
+        <div class="bag-item">
+          <div><strong>${r.name}</strong> <span style="font-size:12px; color:var(--muted);">(${r.cost} ดวง • เหลือ ${r.stock})</span></div>
+          <button class="btn btn-sm" onclick="admDeleteReward('${r.id}')">ลบ</button>
+        </div>
+      `).join('');
+
+      document.getElementById('admCodesList').innerHTML = (extState.codes || []).map(c => `
+        <div class="bag-item">
+          <div><strong class="font-tech" style="color:var(--accent);">${c.code}</strong> <span style="font-size:12px; color:var(--muted);">— ${c.desc}</span></div>
+          <button class="btn btn-sm" onclick="admDeleteCode('${c.code}')">ลบ</button>
+        </div>
+      `).join('');
+
+      document.getElementById('admMailsList').innerHTML = (extState.mails || []).map(m => `
+        <div class="bag-item">
+          <div><strong>${m.title}</strong> <span style="font-size:12px; color:var(--muted);">(${m.target || 'ทั่วไป'})</span></div>
+          <button class="btn btn-sm" onclick="admDeleteMail('${m.id}')">ลบ</button>
+        </div>
+      `).join('');
+
+      document.getElementById('admGuidesList').innerHTML = (extState.guides || []).map(g => `
+        <div class="bag-item">
+          <div><strong>${g.title}</strong> <span style="font-size:12px; color:var(--muted);">(${g.category})</span></div>
+          <button class="btn btn-sm" onclick="admDeleteGuide('${g.id}')">ลบ</button>
+        </div>
+      `).join('');
+
+      document.getElementById('admPricesList').innerHTML = (extState.prices || []).map(p => `
+        <div class="bag-item">
+          <div>
+            <strong>${p.name}</strong> <span style="font-size:12px; color:var(--muted);">(${p.cat})</span>
+            <div style="font-size:12px; color:var(--accent);">฿${Number(p.price).toLocaleString()} ${p.note ? '• ' + p.note : ''}</div>
+          </div>
+          <button class="btn btn-sm" onclick="admDeletePrice('${p.id}')">ลบ</button>
+        </div>
+      `).join('');
+      renderAdminCategories();
+    }
+
+    function renderAdminQueue() {
+      normalizeQueues();
+      const wrap = document.getElementById('admQueueList');
+      const dl = document.getElementById('admPriceSuggestions');
+      if (dl) {
+        dl.innerHTML = (extState.prices || []).map(p => `<option value="${String(p.name || '').replace(/"/g, '&quot;')}"></option>`).join('');
+      }
+      if (!wrap) return;
+      const list = extState.queues || [];
+      wrap.innerHTML = list.length ? list.map((q, idx) => `
+        <div class="bag-item" style="display:block;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <strong class="font-tech" style="color:var(--accent); font-size:14px;">#${q.id}</strong>
+            <span class="status-pill ${statusBadgeClass(q.status)}">${q.status}</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:8px;">
+            <input class="input-ctrl" id="qEditCust_${idx}" style="margin:0;" value="${String(q.customer).replace(/"/g, '&quot;')}" placeholder="ชื่อลูกค้า" />
+            <input class="input-ctrl" id="qEditProd_${idx}" list="admPriceSuggestions" style="margin:0;" value="${String(q.product).replace(/"/g, '&quot;')}" placeholder="ชื่อสินค้า" />
+            <input class="input-ctrl" id="qEditStaff_${idx}" style="margin:0;" value="${String(q.staff).replace(/"/g, '&quot;')}" placeholder="พนักงานผู้รับผิดชอบ" />
+            <select class="input-ctrl" id="qEditStatus_${idx}" style="margin:0;">
+              <option value="รอคิว" ${q.status === 'รอคิว' ? 'selected' : ''}>รอคิว</option>
+              <option value="กำลังทำ" ${q.status === 'กำลังทำ' ? 'selected' : ''}>กำลังทำ</option>
+              <option value="เสร็จสิ้น" ${q.status === 'เสร็จสิ้น' ? 'selected' : ''}>เสร็จสิ้น</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="admSaveQueueRow(${idx})">บันทึก</button>
+            <button type="button" class="btn btn-sm" onclick="admSetQueueRowStatus(${idx}, 'รอคิว')">รอคิว</button>
+            <button type="button" class="btn btn-sm" onclick="admSetQueueRowStatus(${idx}, 'กำลังทำ')">กำลังทำ</button>
+            <button type="button" class="btn btn-sm" onclick="admSetQueueRowStatus(${idx}, 'เสร็จสิ้น')">เสร็จสิ้น</button>
+            <button type="button" class="btn btn-sm" onclick="admDeleteQueue(${idx})">ลบ</button>
+          </div>
+        </div>
+      `).join('') : '<p style="color:var(--muted);">ยังไม่มีคิวฟาร์มในระบบ</p>';
+    }
+
+    function renderAdminPromos() {
+      const delInp = document.getElementById('admHeroDelivered');
+      const credInp = document.getElementById('admHeroCredit');
+      const stats = extState.heroStats || defaultExt.heroStats;
+      if (delInp) delInp.value = stats.delivered ?? '0';
+      if (credInp) credInp.value = stats.credit ?? '0';
+      const wrap = document.getElementById('admPromosList');
+      if (!wrap) return;
+      const promos = extState.promotions || [];
+      const activeIdx = Number(extState.promoActiveIndex) || 0;
+      wrap.innerHTML = promos.length ? promos.map((p, idx) => `
+        <div class="bag-item">
+          <div>
+            <strong>${p.title}</strong>
+            <span class="font-tech" style="font-size:12px; color:var(--accent); margin-left:6px;">${p.priceText}</span>
+            ${idx === activeIdx ? '<span class="status-pill status-running" style="margin-left:6px;">กำลังแสดง</span>' : ''}
+            <div style="font-size:12px; color:var(--muted);">${p.badge} • ${p.tag} — ${p.desc}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="admSetActivePromo(${idx})">แสดงการ์ดนี้</button>
+            <button type="button" class="btn btn-sm" onclick="admDeletePromo('${p.id}')">ลบ</button>
+          </div>
+        </div>
+      `).join('') : '<p style="color:var(--muted);">ยังไม่มีโปรโมชันในการ์ด 3D</p>';
+    }
+
+    function admAddQueue() {
+      const customer = (document.getElementById('admQCustomer')?.value || '').trim();
+      const product = (document.getElementById('admQProduct')?.value || '').trim();
+      const staff = (document.getElementById('admQStaff')?.value || '').trim();
+      const status = document.getElementById('admQStatus')?.value || 'รอคิว';
+      if (!customer || !product || !staff) return showToast('กรอกชื่อลูกค้า ชื่อสินค้า และพนักงานให้ครบ');
+      extState.queues = extState.queues || [];
+      extState.queues.push({
+        id: 'Q-' + String(extState.queues.length + 1).padStart(3, '0'),
+        customer,
+        product,
+        staff,
+        status
+      });
+      document.getElementById('admQCustomer').value = '';
+      document.getElementById('admQProduct').value = '';
+      document.getElementById('admQStaff').value = '';
+      saveExt();
+      renderQueue();
+      renderAdminQueue();
+      showToast('เพิ่มคิวฟาร์มแล้ว');
+    }
+
+    function admSaveQueueRow(idx) {
+      normalizeQueues();
+      const q = extState.queues[idx];
+      if (!q) return;
+      q.customer = (document.getElementById(`qEditCust_${idx}`)?.value || q.customer).trim();
+      q.product = (document.getElementById(`qEditProd_${idx}`)?.value || q.product).trim();
+      q.staff = (document.getElementById(`qEditStaff_${idx}`)?.value || q.staff).trim();
+      q.status = document.getElementById(`qEditStatus_${idx}`)?.value || q.status;
+      saveExt();
+      renderQueue();
+      renderAdminQueue();
+      showToast(`บันทึกคิว #${q.id} แล้ว`);
+    }
+
+    function admSetQueueRowStatus(idx, status) {
+      normalizeQueues();
+      const q = extState.queues[idx];
+      if (!q) return;
+      q.status = status;
+      saveExt();
+      renderQueue();
+      renderAdminQueue();
+      showToast(`อัปเดตคิว #${q.id} เป็น "${status}"`);
+    }
+
+    function admDeleteQueue(idx) {
+      normalizeQueues();
+      const removed = extState.queues[idx];
+      extState.queues.splice(idx, 1);
+      normalizeQueues();
+      saveExt();
+      renderQueue();
+      renderAdminQueue();
+      showToast(`ลบคิว ${removed ? '#' + removed.id : ''} แล้ว`);
+    }
+
+    function admBumpQueue(id, delta) {
+      const q = (extState.queues || []).find(x => x.id === id);
+      if (!q) return;
+      q.progress = Math.max(0, Math.min(100, (Number(q.progress) || 0) + delta));
+      if (q.progress >= 100) q.status = 'เสร็จสิ้น';
+      else if (q.progress > 0 && q.status === 'รอคิว') q.status = 'กำลังทำ';
+      saveExt();
+      renderQueue();
+      renderAdminQueue();
+    }
+
+    function admSetQueueStatus(id, status) {
+      const q = (extState.queues || []).find(x => x.id === id);
+      if (!q) return;
+      q.status = status;
+      if (status === 'เสร็จสิ้น') q.progress = 100;
+      if (status === 'รอคิว' && q.progress === 100) q.progress = 0;
+      saveExt();
+      renderQueue();
+      renderAdminQueue();
+      showToast(`อัปเดตคิว ${id} เป็น "${status}"`);
+    }
+
+    function admMoveQueue(id, dir) {
+      const arr = extState.queues || [];
+      const i = arr.findIndex(x => x.id === id);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= arr.length) return;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      saveExt();
+      renderQueue();
+      renderAdminQueue();
+    }
+
+    function admDeleteQueue(id) {
+      extState.queues = (extState.queues || []).filter(x => x.id !== id);
+      saveExt();
+      renderQueue();
+      renderAdminQueue();
+      showToast(`ลบคิว ${id} แล้ว`);
+    }
+
+    function admApplyStamp() {
+      const email = (document.getElementById('admEmail')?.value || '').trim().toLowerCase();
+      const name = (document.getElementById('admName')?.value || '').trim();
+      const delta = Number(document.getElementById('admStampDelta')?.value || 0);
+      if (!email) return showToast('กรอกอีเมลสมาชิกก่อน');
+      const max = extState.stampMax || 10;
+      extState.stampsByEmail[email] = Math.max(0, Math.min(max, (extState.stampsByEmail[email] || 0) + delta));
+      if (name) {
+        const m = (extState.members || []).find(x => x.email.toLowerCase() === email);
+        if (m) m.name = name;
+      }
+      saveExt();
+      renderStamps();
+      renderAdminMenu();
+      showToast(`อัปเดตแสตมป์ของ ${email} แล้ว (ไม่กระทบยอดสะสม)`);
+    }
+
+    function admMutateSpend(mode) {
+      const email = (document.getElementById('admSpendEmail')?.value || '').trim().toLowerCase();
+      const amt = Math.max(0, Number(document.getElementById('admSpendAmount')?.value || 0));
+      if (!email || amt <= 0) return showToast('กรอกอีเมลลูกค้าและจำนวนยอดให้ถูกต้อง');
+      let m = (extState.members || []).find(x => x.email.toLowerCase() === email);
+      if (!m) {
+        m = { name: email.split('@')[0], email, spend: 0 };
+        extState.members.push(m);
+      }
+      m.spend = mode === 'add' ? m.spend + amt : Math.max(0, m.spend - amt);
+      saveExt();
+      renderLeaderboard();
+      renderAdminMenu();
+      showToast(`${mode === 'add' ? 'บวกยอด' : 'ลบยอด'} ฿${amt.toLocaleString()} ให้ ${m.name} แล้ว (ไม่กระทบแสตมป์)`);
+    }
+
+    function getPriceCategories() {
+      const cats = Array.isArray(extState.priceCategories) && extState.priceCategories.length
+        ? extState.priceCategories
+        : ['ฟาร์มไอเทม', 'เติมเกม', 'VIP Pass'];
+      return [...new Set(cats.map(c => String(c || '').trim()).filter(Boolean))];
+    }
+
+    function renderAdminCategories() {
+      const cats = getPriceCategories();
+      const sel = document.getElementById('admPriceCat');
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = cats.map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('');
+        if (cats.includes(prev)) sel.value = prev;
+      }
+      const list = document.getElementById('admCategoriesList');
+      if (list) {
+        list.innerHTML = cats.map(c => `
+          <span class="filter-pill" style="display:inline-flex; align-items:center; gap:6px; padding:5px 10px;">
+            <span>${c}</span>
+            <button type="button" onclick="admDeleteCategory('${c.replace(/'/g, "\\'")}')" style="background:none; border:none; color:#FB7185; cursor:pointer; font-weight:700; padding:0;">✕</button>
+          </span>
+        `).join('');
+      }
+    }
+
+    function admAddCategory() {
+      const inp = document.getElementById('admNewCategoryName');
+      const name = (inp?.value || '').trim();
+      if (!name) return showToast('กรอกชื่อหมวดหมู่ก่อน');
+      const cats = getPriceCategories();
+      if (cats.some(c => c.toLowerCase() === name.toLowerCase())) return showToast('มีหมวดหมู่นี้อยู่แล้ว');
+      cats.push(name);
+      extState.priceCategories = cats;
+      if (inp) inp.value = '';
+      saveExt();
+      renderPriceFilters();
+      renderAdminCategories();
+      showToast(`เพิ่มหมวดหมู่ "${name}" แล้ว`);
+    }
+
+    function admDeleteCategory(name) {
+      const cats = getPriceCategories().filter(c => c !== name);
+      if (!cats.length) return showToast('ต้องมีหมวดหมู่อย่างน้อย 1 หมวดหมู่');
+      extState.priceCategories = cats;
+      if (currentPriceCat === name) currentPriceCat = 'all';
+      saveExt();
+      renderPriceFilters();
+      renderPrices();
+      renderAdminCategories();
+      showToast(`ลบหมวดหมู่ "${name}" แล้ว`);
+    }
+
+    function admAddReward() {
+      const name = (document.getElementById('admRewardName')?.value || '').trim();
+      const cost = Math.max(1, Number(document.getElementById('admRewardCost')?.value || 5));
+      const stock = Math.max(0, Number(document.getElementById('admRewardStock')?.value || 1));
+      if (!name) return showToast('กรอกชื่อของรางวัลก่อน');
+      extState.rewards.push({ id: 'r_' + Date.now(), name, cost, stock });
+      document.getElementById('admRewardName').value = '';
+      saveExt(); renderStamps(); renderAdminMenu(); showToast('เพิ่มของรางวัลแล้ว');
+    }
+    function admDeleteReward(id) {
+      extState.rewards = extState.rewards.filter(r => r.id !== id);
+      saveExt(); renderStamps(); renderAdminMenu();
+    }
+    function admSaveWheelCost() {
+      extState.wheelCost = Math.max(1, Math.min(10, Number(document.getElementById('admWheelCost')?.value || 2)));
+      saveExt(); renderStamps(); showToast('บันทึกค่าหมุนวงล้อแล้ว');
+    }
+    function admAddCode() {
+      const code = (document.getElementById('admCodeKey')?.value || '').trim().toUpperCase();
+      const desc = (document.getElementById('admCodeDesc')?.value || '').trim();
+      if (!code) return showToast('กรอกรหัสโค้ดก่อน');
+      extState.codes = extState.codes.filter(c => c.code !== code);
+      extState.codes.unshift({ code, desc: desc || 'โค้ดส่วนลดพิเศษ' });
+      document.getElementById('admCodeKey').value = '';
+      document.getElementById('admCodeDesc').value = '';
+      saveExt(); renderAdminMenu(); showToast(`สร้างโค้ด ${code} แล้ว`);
+    }
+    function admDeleteCode(code) {
+      extState.codes = extState.codes.filter(c => c.code !== code);
+      saveExt(); renderAdminMenu();
+    }
+    function admPostMail() {
+      const title = (document.getElementById('admMailTitle')?.value || '').trim();
+      const target = (document.getElementById('admMailTarget')?.value || '').trim();
+      const body = (document.getElementById('admMailBody')?.value || '').trim();
+      if (!title || !body) return showToast('กรอกหัวข้อและข้อความประกาศ');
+      extState.mails.unshift({ id: 'm_' + Date.now(), title, target, body });
+      document.getElementById('admMailTitle').value = '';
+      document.getElementById('admMailBody').value = '';
+      saveExt(); renderTickerAndInbox(); renderAdminMenu(); showToast('ส่งประกาศแล้ว');
+    }
+    function admDeleteMail(id) {
+      extState.mails = extState.mails.filter(m => m.id !== id);
+      saveExt(); renderTickerAndInbox(); renderAdminMenu();
+    }
+    function admAddGuide() {
+      const title = (document.getElementById('admGuideTitle')?.value || '').trim();
+      const category = document.getElementById('admGuideCat')?.value || 'การสั่งฟาร์ม';
+      const steps = (document.getElementById('admGuideSteps')?.value || '').split('\n').map(s => s.trim()).filter(Boolean);
+      if (!title || !steps.length) return showToast('กรอกหัวข้อและขั้นตอนคู่มือ');
+      extState.guides.unshift({ id: 'g_' + Date.now(), title, category, steps });
+      document.getElementById('admGuideTitle').value = '';
+      document.getElementById('admGuideSteps').value = '';
+      saveExt(); renderGuides(); renderAdminMenu(); showToast('เพิ่มคู่มือแล้ว');
+    }
+    function admDeleteGuide(id) {
+      extState.guides = extState.guides.filter(g => g.id !== id);
+      saveExt(); renderGuides(); renderAdminMenu();
+    }
+    function admAddPrice() {
+      const name = (document.getElementById('admPriceName').value || '').trim();
+      const cat = document.getElementById('admPriceCat').value;
+      const price = Math.max(0, Number(document.getElementById('admPriceValue').value || 0));
+      const note = (document.getElementById('admPriceNote').value || '').trim();
+      if (!name || price <= 0) return showToast('กรอกชื่อสินค้าและราคาให้ถูกต้อง');
+      extState.prices = extState.prices || [];
+      extState.prices.push({ id: 'pr_' + Date.now(), name, cat, price, note });
+      document.getElementById('admPriceName').value = '';
+      document.getElementById('admPriceValue').value = '';
+      document.getElementById('admPriceNote').value = '';
+      saveExt(); renderPrices(); renderAdminMenu(); showToast('เพิ่มรายการราคาสินค้าแล้ว');
+    }
+    function admDeletePrice(id) {
+      extState.prices = (extState.prices || []).filter(p => p.id !== id);
+      saveExt(); renderPrices(); renderAdminMenu();
+    }
+
+    // Price List
+    function renderPriceFilters() {
+      const wrap = document.getElementById('priceFilterPills');
+      if (!wrap) return;
+      const cats = getPriceCategories();
+      if (currentPriceCat !== 'all' && !cats.includes(currentPriceCat)) currentPriceCat = 'all';
+      const buttons = [
+        `<button class="filter-pill ${currentPriceCat === 'all' ? 'active' : ''}" data-pcat="all" onclick="filterPrices('all', this)">ทั้งหมด</button>`,
+        ...cats.map(c => `<button class="filter-pill ${currentPriceCat === c ? 'active' : ''}" data-pcat="${c.replace(/"/g, '&quot;')}" onclick="filterPrices('${c.replace(/'/g, "\\'")}', this)">${c}</button>`)
+      ];
+      wrap.innerHTML = buttons.join('');
+    }
+    function filterPrices(cat, btn) {
+      currentPriceCat = cat;
+      document.querySelectorAll('#priceFilterPills .filter-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderPrices();
+    }
+    function renderPrices() {
+      const tbody = document.getElementById('priceTableBody');
+      if (!tbody) return;
+      const list = (extState.prices || []).filter(p => currentPriceCat === 'all' || p.cat === currentPriceCat);
+      tbody.innerHTML = list.length
+        ? list.map(p => `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td style="color:var(--accent); font-size:12.5px;">${p.cat}</td>
+            <td style="color:var(--muted);">${p.note || '-'}</td>
+            <td class="font-tech" style="color:var(--accent); font-weight:700; text-align:right;">฿${Number(p.price).toLocaleString()}</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="4" style="color:var(--muted); text-align:center;">ยังไม่มีรายการราคาในหมวดหมู่นี้</td></tr>';
+    }
+
+    function closeDetail() { document.getElementById('detailBackdrop').classList.remove('open'); }
+    function resetDemo() {
+      localStorage.removeItem(STORE_KEY);
+      extState = loadState();
+      applyThemeValues(extState.theme || THEME_PRESETS.cyber);
+    renderPromoCard();
+    renderQueue();
+      renderPriceFilters();
+      renderPrices();
+      renderStamps();
+      renderCodes();
+      renderGuides();
+      renderLeaderboard();
+      renderTickerAndInbox();
+      showToast('รีเซ็ตข้อมูลเดโมเรียบร้อย');
+    }
+
+    // Confetti
+    function launchConfetti() {
+      const c = document.getElementById('confettiCanvas');
+      const ctx = c.getContext('2d');
+      c.width = innerWidth; c.height = innerHeight;
+      const parts = Array.from({ length: 70 }, () => ({
+        x: Math.random() * c.width,
+        y: -20 - Math.random() * 120,
+        vx: (Math.random() - 0.5) * 5,
+        vy: Math.random() * 4 + 2.5,
+        s: Math.random() * 7 + 4,
+        color: ['#22D3EE', '#C8FF2E', '#FF3B5C', '#FFFFFF'][Math.floor(Math.random() * 4)]
+      }));
+      let frames = 0;
+      (function tick() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.s, p.s * 0.6);
+        });
+        if (++frames < 95) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, c.width, c.height);
+      })();
+    }
+
+    // Animated Counters
+    document.querySelectorAll('[data-counter]').forEach(el => {
+      const target = parseFloat(el.dataset.counter);
+      const suffix = el.dataset.suffix || '';
+      const isFloat = String(target).includes('.');
+      let cur = 0;
+      const steps = 42;
+      const inc = target / steps;
+      const t = setInterval(() => {
+        cur += inc;
+        if (cur >= target) { cur = target; clearInterval(t); }
+        el.textContent = (isFloat ? cur.toFixed(1) : Math.round(cur).toLocaleString()) + suffix;
+      }, 28);
+    });
+
+    // Aurora Mouse + Scroll Bar + Magnetic Cursor
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    const supportsFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!supportsFinePointer) document.body.classList.remove('custom-cursor-active');
+    let rx = 0, ry = 0, tx = 0, ty = 0;
+    const updatePointerAura = (clientX, clientY, targetEl) => {
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      document.documentElement.style.setProperty('--mx', `${(clientX / w) * 100}%`);
+      document.documentElement.style.setProperty('--my', `${(clientY / h) * 100}%`);
+      if (supportsFinePointer && dot && ring) {
+        tx = clientX; ty = clientY;
+        dot.style.left = tx + 'px'; dot.style.top = ty + 'px';
+        const mag = targetEl?.closest?.('[data-magnet], button, a');
+        ring.classList.toggle('magnet', Boolean(mag));
+      }
+    };
+    window.addEventListener('pointermove', (e) => updatePointerAura(e.clientX, e.clientY, e.target), { passive: true });
+    window.addEventListener('touchstart', (e) => {
+      const t = e.touches?.[0];
+      if (t) updatePointerAura(t.clientX, t.clientY, e.target);
+    }, { passive: true });
+    (function loopCursor() {
+      if (supportsFinePointer && dot && ring) {
+        rx += (tx - rx) * 0.16; ry += (ty - ry) * 0.16;
+        ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      }
+      requestAnimationFrame(loopCursor);
+    })();
+
+    window.addEventListener('scroll', () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const pct = max > 0 ? (scrollY / max) * 100 : 0;
+      document.getElementById('scrollBar').style.width = pct + '%';
+    });
+
+    // 3D Holo Tilt
+    const holo = document.getElementById('holoCard');
+    const applyHoloTilt = (clientX, clientY) => {
+      const r = holo.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (clientX - r.left) / (r.width || 1)));
+      const y = Math.min(1, Math.max(0, (clientY - r.top) / (r.height || 1)));
+      holo.style.transform = `rotateX(${((0.5 - y) * 16).toFixed(2)}deg) rotateY(${((x - 0.5) * 18).toFixed(2)}deg)`;
+      holo.style.setProperty('--hx', `${(x * 100).toFixed(0)}%`);
+      holo.style.setProperty('--hy', `${(y * 100).toFixed(0)}%`);
+    };
+    holo.addEventListener('pointermove', (e) => applyHoloTilt(e.clientX, e.clientY));
+    holo.addEventListener('touchmove', (e) => {
+      const t = e.touches?.[0];
+      if (t) applyHoloTilt(t.clientX, t.clientY);
+    }, { passive: true });
+    holo.addEventListener('pointerleave', () => { holo.style.transform = 'rotateX(0deg) rotateY(0deg)'; });
+    holo.addEventListener('touchend', () => { holo.style.transform = 'rotateX(0deg) rotateY(0deg)'; });
+
+    // Toast & Sound
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      const onIcon = document.getElementById('soundIconOn');
+      const offIcon = document.getElementById('soundIconOff');
+      if (onIcon) onIcon.style.display = soundOn ? 'block' : 'none';
+      if (offIcon) offIcon.style.display = soundOn ? 'none' : 'block';
+      showToast(soundOn ? 'เปิดเสียงเอฟเฟกต์แล้ว' : 'ปิดเสียงเอฟเฟกต์แล้ว');
+    }
+
+    // Member Auth (Sign In / Sign Up)
+    function openAuthModal(tab = 'signin') {
+      document.getElementById('authBackdrop')?.classList.add('open');
+      renderAuthUI();
+      if (!extState.currentUser) switchAuthTab(tab);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authBackdrop')?.classList.remove('open');
+    }
+
+    function switchAuthTab(tab) {
+      const isIn = tab === 'signin';
+      document.getElementById('authTabSignIn')?.classList.toggle('active', isIn);
+      document.getElementById('authTabSignUp')?.classList.toggle('active', !isIn);
+      document.getElementById('authSignInForm').style.display = isIn ? 'block' : 'none';
+      document.getElementById('authSignUpForm').style.display = isIn ? 'none' : 'block';
+    }
+
+    function renderAuthUI() {
+      const user = extState.currentUser;
+      const navLabel = document.getElementById('authNavLabel');
+      const guestView = document.getElementById('authGuestView');
+      const profView = document.getElementById('authProfileView');
+      const title = document.getElementById('authModalTitle');
+
+      if (user) {
+        if (navLabel) navLabel.textContent = user.name;
+        if (title) title.textContent = 'โปรไฟล์สมาชิก';
+        if (guestView) guestView.style.display = 'none';
+        if (profView) profView.style.display = 'block';
+
+        const member = (extState.members || []).find(m => m.email.toLowerCase() === user.email.toLowerCase());
+        const stamps = (extState.stampsByEmail || {})[user.email.toLowerCase()] || 0;
+        document.getElementById('profileName').textContent = user.name;
+        document.getElementById('profileEmail').textContent = user.email;
+        document.getElementById('profileSpend').textContent = `฿${(member ? member.spend : 0).toLocaleString()}`;
+        document.getElementById('profileStamps').textContent = `${stamps} ดวง`;
+      } else {
+        if (navLabel) navLabel.textContent = 'เข้าสู่ระบบ';
+        if (title) title.textContent = 'เข้าสู่ระบบ / สมัครสมาชิก';
+        if (guestView) guestView.style.display = 'block';
+        if (profView) profView.style.display = 'none';
+      }
+      syncAdminButtonVisibility();
+    }
+
+    function syncUserToInputs(email) {
+      const normalized = String(email || '').trim().toLowerCase();
+      if (!normalized) return;
+      extState.stampAccount = normalized;
+      const stampEl = document.getElementById('stampEmailInput');
+      const codeEl = document.getElementById('codeEmailInput');
+      if (stampEl) stampEl.value = normalized;
+      if (codeEl) codeEl.value = normalized;
+      renderStamps();
+      renderCodes();
+    }
+
+    function handleSignUp() {
+      const name = (document.getElementById('signUpName')?.value || '').trim();
+      const email = (document.getElementById('signUpEmail')?.value || '').trim().toLowerCase();
+      const password = (document.getElementById('signUpPassword')?.value || '').trim();
+      const confirm = (document.getElementById('signUpPasswordConfirm')?.value || '').trim();
+
+      if (!name || !email || !password) return showToast('กรุณากรอกข้อมูลให้ครบทุกช่อง');
+      if (password.length < 4) return showToast('รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร');
+      if (password !== confirm) return showToast('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน');
+
+      extState.users = extState.users || [];
+      const existingIdx = extState.users.findIndex(u => String(u.email || '').trim().toLowerCase() === email);
+      if (existingIdx !== -1) {
+        const existing = extState.users[existingIdx];
+        // กรณีบัญชีเก่าไม่มีรหัสผ่านค้างอยู่ ให้อนุญาตอัปเดตรหัสผ่านใหม่แทนการบล็อก
+        if (!String(existing.password ?? '').trim()) {
+          extState.users[existingIdx] = { ...existing, name: name || existing.name, email, password };
+          extState.currentUser = { name: name || existing.name, email };
+          saveExt();
+          syncUserToInputs(email);
+          renderLeaderboard();
+          renderAuthUI();
+          launchConfetti();
+          return showToast('อัปเดตรหัสผ่านและเข้าสู่ระบบสำเร็จ!');
+        }
+        return showToast('อีเมลนี้ถูกสมัครไว้แล้ว กรุณาเข้าสู่ระบบ');
+      }
+
+      const newUser = { name, email, password };
+      extState.users.push(newUser);
+      extState.currentUser = { name, email };
+
+      // เพิ่มลงตาราง members และสร้างบัญชีแสตมป์เริ่มต้นถ้ายังไม่มี
+      extState.members = extState.members || [];
+      if (!extState.members.some(m => String(m.email || '').trim().toLowerCase() === email)) {
+        extState.members.push({ name, email, spend: 0 });
+      }
+      extState.stampsByEmail = extState.stampsByEmail || {};
+      if (extState.stampsByEmail[email] === undefined) extState.stampsByEmail[email] = 0;
+
+      saveExt();
+      syncUserToInputs(email);
+      renderLeaderboard();
+      renderAuthUI();
+      launchConfetti();
+      showToast(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับ ${name}!`);
+    }
+
+    function handleSignIn() {
+      const email = (document.getElementById('signInEmail')?.value || '').trim().toLowerCase();
+      const password = (document.getElementById('signInPassword')?.value || '').trim();
+      if (!email || !password) return showToast('กรอกอีเมลและรหัสผ่านก่อน');
+
+      const users = extState.users || [];
+      const found = users.find(u =>
+        String(u.email || '').trim().toLowerCase() === email &&
+        String(u.password ?? '').trim() === password
+      );
+      if (!found) return showToast('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+
+      extState.currentUser = { name: found.name, email: String(found.email || '').trim().toLowerCase() };
+      saveExt();
+      syncUserToInputs(extState.currentUser.email);
+      renderAuthUI();
+      showToast(`เข้าสู่ระบบแล้ว ยินดีต้อนรับ ${found.name}`);
+    }
+
+    function handleSignOut() {
+      extState.currentUser = null;
+      saveExt();
+      renderStamps();
+      renderAuthUI();
+      showToast('ออกจากระบบเรียบร้อยแล้ว');
+    }
+
+    // Stamp System & Lucky Wheel
+    function getStampEmail() {
+      const loggedEmail = (extState.currentUser?.email || '').trim().toLowerCase();
+      if (loggedEmail) return loggedEmail;
+      const inp = document.getElementById('stampEmailInput');
+      return ((inp?.value || extState.stampAccount || 'apex@gmail.com') + '').trim().toLowerCase();
+    }
+    function setStampAccount() {
+      extState.stampAccount = getStampEmail();
+      saveExt();
+      renderStamps();
+      showToast(`สลับบัญชีแสตมป์เป็น ${extState.stampAccount}`);
+    }
+    function stampAccount(delta) {
+      const email = getStampEmail();
+      const max = extState.stampMax || 10;
+      const cur = extState.stampsByEmail[email] || 0;
+      extState.stampsByEmail[email] = Math.max(0, Math.min(max, cur + delta));
+      saveExt();
+      renderStamps();
+      showToast(delta > 0 ? `ปั๊มแสตมป์ +${delta} ดวงให้ ${email}` : `ลบแสตมป์ ${delta} ดวงจาก ${email}`);
+    }
+    function renderStamps() {
+      const loggedEmail = (extState.currentUser?.email || '').trim().toLowerCase();
+      const email = getStampEmail();
+      const max = extState.stampMax || 10;
+      const cur = extState.stampsByEmail[email] || 0;
+      const pct = Math.min(100, Math.round((cur / max) * 100));
+
+      const lbl = document.getElementById('stampAccountLabel');
+      if (lbl) lbl.textContent = loggedEmail ? `ผูกกับอีเมล ${loggedEmail}` : 'ผูกกับอีเมล (ยังไม่ได้เข้าสู่ระบบ)';
+      const curEl = document.getElementById('stampCurrentCount');
+      if (curEl) curEl.textContent = cur;
+      const maxEl = document.getElementById('stampMaxCount');
+      if (maxEl) maxEl.textContent = max;
+      const pctEl = document.getElementById('stampPercentText');
+      if (pctEl) pctEl.textContent = pct + '%';
+      const fillEl = document.getElementById('stampProgressFill');
+      if (fillEl) fillEl.style.width = pct + '%';
+
+      const slotsEl = document.getElementById('stampSlotsGrid');
+      if (slotsEl) {
+        slotsEl.innerHTML = Array.from({ length: max }, (_, i) => {
+          const filled = i < cur;
+          return `<div class="stamp-slot ${filled ? 'filled' : ''}">${filled ? '★' : i + 1}</div>`;
+        }).join('');
+      }
+
+      const rewardsEl = document.getElementById('rewardsGrid');
+      if (rewardsEl) {
+        rewardsEl.innerHTML = (extState.rewards || []).map(r => {
+          const can = cur >= r.cost && r.stock > 0;
+          return `
+            <div class="reward-card">
+              <div>
+                <strong style="display:block; font-size:14px;">${r.name}</strong>
+                <small style="color:var(--muted);">ใช้ ${r.cost} ดวง • เหลือ ${r.stock}</small>
+              </div>
+              <button class="btn btn-sm ${can ? 'btn-primary' : ''}" ${can ? '' : 'disabled'} onclick="redeemReward('${r.id}')">
+                ${can ? 'แลกเลย' : 'แสตมป์ไม่พอ'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const histEl = document.getElementById('stampHistoryList');
+      if (histEl) {
+        const mine = (extState.redemptions || []).filter(x => (x.email || '').toLowerCase() === email);
+        histEl.innerHTML = mine.length
+          ? mine.map(x => `<div class="bag-item"><div><strong>${x.name}</strong><div style="font-size:11.5px; color:var(--muted);">${x.date}</div></div><span class="font-tech" style="color:var(--accent);">${x.cost > 0 ? '-' + x.cost : '+โบนัส'}</span></div>`).join('')
+          : '<div style="font-size:13px; color:var(--muted);">ยังไม่มีประวัติการแลกของรางวัล</div>';
+      }
+
+      const cost = extState.wheelCost || 2;
+      const costLbl = document.getElementById('wheelCostLabel');
+      if (costLbl) costLbl.textContent = cost;
+      const spinBtn = document.getElementById('spinWheelBtn');
+      if (spinBtn) spinBtn.textContent = `หมุนวงล้อ (ใช้ ${cost} ดวง)`;
+
+      const labelsEl = document.getElementById('wheelLabels');
+      const prizes = extState.wheelPrizes || [];
+      if (labelsEl && prizes.length) {
+        labelsEl.innerHTML = prizes.map((p, i) => {
+          const deg = (i * (360 / prizes.length)) + (180 / prizes.length) - 90;
+          return `<div class="wheel-label" style="transform: rotate(${deg}deg) translate(38px, -7px);">${p.label}</div>`;
+        }).join('');
+      }
+      const tagsEl = document.getElementById('wheelPrizeTags');
+      if (tagsEl && prizes.length) {
+        tagsEl.textContent = 'ของรางวัล: ' + prizes.map(p => p.label).join(' • ');
+      }
+    }
+    function redeemReward(id) {
+      const email = getStampEmail();
+      const r = (extState.rewards || []).find(x => x.id === id);
+      const cur = extState.stampsByEmail[email] || 0;
+      if (!r || r.stock <= 0 || cur < r.cost) return showToast('ไม่สามารถแลกของรางวัลนี้ได้');
+      extState.stampsByEmail[email] = cur - r.cost;
+      r.stock -= 1;
+      extState.redemptions = extState.redemptions || [];
+      extState.redemptions.unshift({ email, name: r.name, cost: r.cost, date: new Date().toLocaleString('th-TH') });
+      saveExt(); renderStamps(); launchConfetti(); showToast(`แลก "${r.name}" สำเร็จ!`);
+    }
+    function clearMyRedemptions() {
+      const email = getStampEmail();
+      extState.redemptions = (extState.redemptions || []).filter(x => (x.email || '').toLowerCase() !== email);
+      saveExt(); renderStamps(); showToast('ล้างประวัติการแลกแล้ว');
+    }
+    function spinStampWheel() {
+      if (isWheelSpinning) return;
+      const email = getStampEmail();
+      const cost = extState.wheelCost || 2;
+      const cur = extState.stampsByEmail[email] || 0;
+      if (cur < cost) return showToast(`แสตมป์ไม่พอ (ต้องใช้ ${cost} ดวง)`);
+      const prizes = extState.wheelPrizes || [];
+      if (!prizes.length) return;
+      isWheelSpinning = true;
+      extState.stampsByEmail[email] = cur - cost;
+      const winIdx = Math.floor(Math.random() * prizes.length);
+      const slice = 360 / prizes.length;
+      const targetDeg = (extState.wheelRotation || 0) + 1440 + (360 - (winIdx * slice + slice / 2));
+      extState.wheelRotation = targetDeg;
+      saveExt();
+      const disc = document.getElementById('stampWheelDisc');
+      if (disc) disc.style.transform = `rotate(${targetDeg}deg)`;
+      const resBox = document.getElementById('wheelResultText');
+      if (resBox) resBox.textContent = 'กำลังหมุนวงล้อ...';
+      setTimeout(() => {
+        const won = prizes[winIdx];
+        if (won.type === 'stamp' && won.value > 0) {
+          extState.stampsByEmail[email] = (extState.stampsByEmail[email] || 0) + won.value;
+        }
+        extState.redemptions = extState.redemptions || [];
+        extState.redemptions.unshift({ email, name: `วงล้อ: ${won.label}`, cost, date: new Date().toLocaleString('th-TH') });
+        saveExt();
+        isWheelSpinning = false;
+        if (resBox) resBox.textContent = `ยินดีด้วย! คุณได้รับ "${won.label}"`;
+        renderStamps(); launchConfetti(); playTone(980, 0.14, 'sine');
+      }, 3450);
+    }
+
+    // Code Redemption
+    function renderCodes() {
+      const listEl = document.getElementById('codeClaimsList');
+      if (!listEl) return;
+      const email = (document.getElementById('codeEmailInput')?.value || getStampEmail()).trim().toLowerCase();
+      const claims = (extState.codeClaims || []).filter(c => (c.email || '').toLowerCase() === email);
+      listEl.innerHTML = claims.length
+        ? `<div style="font-size:12.5px; color:var(--muted); margin-bottom:6px;">โค้ดที่รับไปแล้ว (${email})</div>` +
+          claims.map(c => `<div class="bag-item"><strong class="font-tech" style="color:var(--accent);">${c.code}</strong><span style="font-size:12px; color:var(--muted);">${c.date}</span></div>`).join('')
+        : '';
+    }
+    function redeemCode() {
+      const email = (document.getElementById('codeEmailInput')?.value || '').trim().toLowerCase();
+      const code = (document.getElementById('codeInput')?.value || '').trim().toUpperCase();
+      const box = document.getElementById('codeResultBox');
+      if (!email || !code) return showToast('กรอกอีเมลและรหัสโค้ดให้ครบ');
+      const found = (extState.codes || []).find(c => c.code.toUpperCase() === code);
+      if (box) box.style.display = 'block';
+      if (!found) {
+        if (box) { box.style.borderColor = '#FB7185'; box.textContent = 'ไม่พบรหัสโค้ดนี้ในระบบ'; }
+        return;
+      }
+      const used = (extState.codeClaims || []).some(c => c.code === code && c.email === email);
+      if (used) {
+        if (box) { box.style.borderColor = '#FACC15'; box.textContent = `อีเมล ${email} ใช้โค้ด ${code} ไปแล้ว`; }
+        return;
+      }
+      extState.codeClaims = extState.codeClaims || [];
+      extState.codeClaims.unshift({ email, code, date: new Date().toLocaleString('th-TH') });
+      saveExt();
+      if (box) { box.style.borderColor = 'var(--accent)'; box.textContent = `รับสิทธิ์โค้ด ${code} สำเร็จ! (${found.desc})`; }
+      renderCodes(); showToast(`ใช้โค้ด ${code} สำเร็จ`);
+    }
+
+    // Guides
+    function renderGuides() {
+      const grid = document.getElementById('guidesGrid');
+      if (!grid) return;
+      const q = (document.getElementById('guideSearchInput')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('guideCategorySelect')?.value || 'all';
+      const list = (extState.guides || []).filter(g => (cat === 'all' || g.category === cat) && (g.title.toLowerCase().includes(q) || g.steps.join(' ').toLowerCase().includes(q)));
+      grid.innerHTML = list.map(g => `
+        <div class="guide-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; color:var(--accent); font-weight:700;">${g.category}</span>
+          </div>
+          <h3 style="margin:0; font-size:18px;">${g.title}</h3>
+          <ol class="guide-steps">${(g.steps || []).map(s => `<li>${s}</li>`).join('')}</ol>
+        </div>
+      `).join('') || '<p style="color:var(--muted);">ไม่พบคู่มือที่ค้นหา</p>';
+    }
+
+    // Leaderboard
+    function renderLeaderboard() {
+      const q = (document.getElementById('lbSearch')?.value || '').trim().toLowerCase();
+      const sorted = [...(extState.members || [])].sort((a, b) => b.spend - a.spend);
+      const top = sorted[0]?.spend || 1;
+      const podium = document.getElementById('podiumGrid');
+      if (podium) {
+        podium.innerHTML = sorted.slice(0, 3).map((m, i) => `
+          <div class="podium-card podium-${i + 1}">
+            <div class="font-tech" style="font-size:12px; color:var(--muted);">TOP #${i + 1}</div>
+            <div style="font-size:19px; font-weight:800; margin:4px 0;">${m.name}</div>
+            <div class="font-tech" style="font-size:24px; font-weight:700; color:var(--accent);">฿${m.spend.toLocaleString()}</div>
+          </div>
+        `).join('');
+      }
+      const tbody = document.getElementById('lbTableBody');
+      if (tbody) {
+        const list = sorted.filter(m => m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q));
+        tbody.innerHTML = list.map((m) => `
+          <tr>
+            <td class="font-tech">#${sorted.indexOf(m) + 1}</td>
+            <td><strong>${m.name}</strong></td>
+            <td style="color:var(--muted);">${m.email}</td>
+            <td class="font-tech" style="color:var(--accent);">฿${m.spend.toLocaleString()}</td>
+            <td class="font-tech">${Math.round((m.spend / top) * 100)}%</td>
+          </tr>
+        `).join('');
+      }
+    }
+    function mutateMemberSpend(mode) {
+      const email = (document.getElementById('lbEmail')?.value || '').trim().toLowerCase();
+      const amt = Math.max(0, Number(document.getElementById('lbAmount')?.value || 0));
+      if (!email || amt <= 0) return showToast('กรอกอีเมลและจำนวนเงินให้ถูกต้อง');
+      let m = extState.members.find(x => x.email.toLowerCase() === email);
+      if (!m) { m = { name: email.split('@')[0], email, spend: 0 }; extState.members.push(m); }
+      m.spend = mode === 'add' ? m.spend + amt : Math.max(0, m.spend - amt);
+      saveExt(); renderLeaderboard(); showToast(`อัปเดตยอดของ ${m.name} แล้ว`);
+    }
+
+    // Ticker & Inbox
+    function renderTickerAndInbox() {
+      const mails = extState.mails || [];
+      const track = document.getElementById('tickerTrack');
+      if (track) track.innerHTML = mails.map(m => `<span>${m.title}: ${m.body}</span>`).join('') || '<span>ยินดีต้อนรับสู่ Apex Website</span>';
+      const unread = mails.filter(m => !(extState.readIds || []).includes(m.id)).length;
+      const badge = document.getElementById('inboxUnreadCount');
+      if (badge) badge.textContent = unread;
+      renderInbox();
+    }
+    function renderInbox() {
+      const list = document.getElementById('inboxList');
+      if (!list) return;
+      const f = (document.getElementById('inboxFilterEmail')?.value || '').trim().toLowerCase();
+      const items = (extState.mails || []).filter(m => !f || !m.target || m.target.toLowerCase().includes(f));
+      list.innerHTML = items.map(m => `
+        <div class="mail-card ${(extState.readIds || []).includes(m.id) ? '' : 'unread'}">
+          <div style="font-weight:700;">${m.title}</div>
+          <div style="font-size:13px; color:var(--muted); margin-top:4px;">${m.body}</div>
+        </div>
+      `).join('') || '<p style="color:var(--muted);">ไม่มีจดหมาย</p>';
+    }
+    function openInbox() { document.getElementById('inboxBackdrop')?.classList.add('open'); renderInbox(); }
+    function closeInbox() { document.getElementById('inboxBackdrop')?.classList.remove('open'); }
+    function markAllMailsRead() {
+      extState.readIds = (extState.mails || []).map(m => m.id);
+      saveExt(); renderTickerAndInbox();
+    }
+
+    // SPA Page Switching
+    const VALID_PAGES = ['home', 'leaderboard', 'prices', 'codes', 'stamps', 'queue', 'guides'];
+    function showPage(page, evt) {
+      if (evt) evt.preventDefault();
+      const target = VALID_PAGES.includes(page) ? page : 'home';
+      document.querySelectorAll('main .page-view').forEach(sec => {
+        sec.classList.toggle('active', sec.id === target);
+      });
+      document.querySelectorAll('#desktopPageNav a').forEach(a => {
+        a.classList.toggle('active', a.dataset.page === target);
+      });
+      document.querySelectorAll('#mobilePageNav button').forEach(b => {
+        b.classList.toggle('active', b.dataset.page === target);
+      });
+      if (location.hash !== `#${target}`) {
+        history.replaceState(null, '', `#${target}`);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    applyThemeValues(extState.theme || THEME_PRESETS.cyber);
+    showPage((location.hash || '').replace('#', '') || 'home');
+    renderHeroStats();
+    renderQueue();
+    renderPriceFilters();
+    renderPrices();
+    renderStamps();
+    renderCodes();
+    renderGuides();
+    renderLeaderboard();
+    renderTickerAndInbox();
+    renderAuthUI();
+    syncAdminButtonVisibility();
+    syncGasInputsFromState();
+    if (getGasConfig().url) gasPullFromSheet(false);
+  </script>
+</body>
+</html>
